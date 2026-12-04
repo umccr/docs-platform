@@ -335,11 +335,15 @@ export class DocsHostingStack extends Stack {
       allowedMethods: AllowedMethods.ALLOW_GET_HEAD,
       cachePolicy: contentCachePolicy,
       responseHeadersPolicy: this.headersPolicy('DocsContentHeaders', {
-        // The documentation theme ships inline scripts and styles. Everything else must come from this origin, so a
-        // page can neither load third-party code nor send data elsewhere with fetch or image beacons. The two
-        // exceptions are for the chat panel: OrcaSonar's API, and the Cognito API that Amplify refreshes tokens with.
+        // Scripts come from this origin, and none runs inline: since docs-toolkit v0.3.3 the theme loads Material's
+        // from files, so a script that got past the toolkit's checks into a page would not run. Deploy this only once
+        // every site's live release was built with v0.3.3 or later, or older pages lose the theme's scripts (runbook:
+        // "A CSP change that needs a toolkit release"). Styles may be inline, as the theme's and Mermaid's are.
+        // Everything else must come from this origin, so a page can neither load third-party code nor send data
+        // elsewhere with fetch or image beacons. The two exceptions are for the chat panel: OrcaSonar's API, and the
+        // Cognito API that Amplify refreshes tokens with.
         contentSecurityPolicy:
-          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
           "img-src 'self' data:; font-src 'self' data:; " +
           `connect-src 'self' ${new URL(props.sonarApiUrl).origin} https://cognito-idp.${this.region}.amazonaws.com; ` +
           "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",

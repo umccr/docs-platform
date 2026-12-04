@@ -456,6 +456,31 @@ much as these. An organisation owner sets these under **Settings → Rules → R
 - **`v*` tags**: only the platform owners may create them, and nobody may update or delete one. New toolkit releases
   are tagged in umccr/docs-toolkit; the tags here are the releases from before it moved.
 
+### A CSP change that needs a toolkit release
+
+The content pages' Content Security Policy runs no inline script. Pages built with toolkit `v0.3.2` or earlier carry
+Material's scripts inline, so under it they lose them: the colour scheme toggle stops working, and the browser
+console fills with errors as the rest of Material looks for what they define. Such a change to
+the policy deploys only once every site's live release, in both stages, was built with a release that writes no
+inline script, `v0.3.3` or later:
+
+1. Release the toolkit, and [rebuild every site](#rebuild-the-sites-that-should-not-wait) with it, `/platform/`
+   included, publishing to `beta,prod`.
+2. In each stage, with its credentials, list the live pages that still carry an inline script. Material's were bare
+   `<script>` tags; the toolkit's pages have none. The list must be empty:
+
+   ```sh
+   bucket="$(aws ssm get-parameter --name /docs/content-bucket-name --query Parameter.Value --output text)"
+   aws s3 sync --only-show-errors "s3://$bucket/sites/" /tmp/live-pages --exclude '*' --include '*.html'
+   grep -rl '<script>' /tmp/live-pages; rm -rf /tmp/live-pages
+   ```
+
+3. Merge the policy change. The infrastructure pipeline deploys it to beta: open a page of each site there and check
+   the colour scheme toggle, search and a diagram, with no Content Security Policy errors in the browser console.
+   Then approve prod.
+
+After that, a site must not go back to a release before `v0.3.3`: pin or roll back only to `v0.3.3` or later.
+
 ### Roll back a toolkit release
 
 A release that cannot build a site stops that site's releases at Build, and the live site stays as it was. For a
@@ -465,6 +490,9 @@ release that builds but publishes something wrong:
   latest release**, and save; immutable releases allow it. Sites that follow `latest` build with it again from their
   next push, with nothing deployed here. The next release made there becomes latest if no released version is higher.
 - **One site**: [pin it](#pin-a-site-to-a-release) to the previous tag.
+
+Not before `v0.3.3`, once the policy runs no inline script ([A CSP change that needs a toolkit
+release](#a-csp-change-that-needs-a-toolkit-release)): pages built with an earlier release lose the theme's scripts.
 
 To rebuild a site straight away, [start a release by hand](#start-a-release-by-hand) from its live release's source
 object, with `TOOLKIT_REF` set to the previous tag. Re-running an existing release does not do this: it keeps the

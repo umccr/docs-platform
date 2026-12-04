@@ -27,6 +27,16 @@ moves it from `v0.3.1` to the latest release, `v0.3.2` today.
 - [Authoring](authoring.md#obsidian-vaults) lists what `v0.3.2` added to Bases blocks: `this`, the note the block is in,
   and a view's own `filters`.
 
+Content pages run no inline script. With toolkit `v0.3.3`, the theme loads Material's scripts from files, so the
+content pages' Content Security Policy drops `'unsafe-inline'` from `script-src`: a script that got past the toolkit's
+checks into a page would not run. Toolkit `v0.3.2` published `.markdown`, `.mdown`, `.mkdn` and `.mkd` files as pages
+without checking them, and wrote `extra.scope` into a script; no site used either, and `v0.3.3` refuses both.
+
+- `script-src` is `'self'` on content pages, as it already was on the sign-in page. It deploys only after every site
+  is rebuilt with `v0.3.3` ([A CSP change that needs a toolkit release](runbook.md#a-csp-change-that-needs-a-toolkit-release)).
+- [Authoring](authoring.md#not-allowed) lists the newly refused page extensions and `extra.scope`.
+- A site pinned or rolled back to a release before `v0.3.3` would lose the theme's scripts, so none may be.
+
 ## 2026-11-12
 
 The toolkit and theme move to their own repository, [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit),

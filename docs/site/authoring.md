@@ -10,7 +10,8 @@ site gets the same theme, Markdown extensions and scripts; a site configures its
 `extra_css` (stylesheets inside `docs_dir`), and `plugins` limited to `search` and `tags`.
 
 Everything else is the platform's: `theme`, `markdown_extensions`, `extra_javascript`, `hooks`, `site_dir` and the
-rest, and the `extra` settings that add scripts (`polyfills`, `analytics` and `consent`). `umccr-docs check` names
+rest, and the `extra` settings that add scripts or are written into one (`polyfills`, `analytics`, `consent` and
+`scope`). `umccr-docs check` names
 any key it rejects. `site_url` must be `https://docs.umccr.org/<slug>/`, and `use_directory_urls` stays on.
 
 Optional settings under `extra`:
@@ -56,7 +57,9 @@ site cannot bring its own code:
 - no HTML event handlers (`onclick=`, `onerror=`, and so on), in HTML or in attribute lists (`{ onclick=... }`);
 - no `<iframe>`, `<object>`, `<embed>` or `<base>`;
 - no `javascript:` links;
-- no files under `assets/javascripts/` or `assets/umccr/` in `docs_dir`: the theme's scripts are served from there.
+- no files under `assets/javascripts/` or `assets/umccr/` in `docs_dir`: the theme's scripts are served from there;
+- no pages ending in `.markdown`, `.mdown`, `.mkdn` or `.mkd`: MkDocs publishes them, but only `.md` pages are
+  checked, so rename them to `.md` (from toolkit `v0.3.3`).
 
 The same goes for front matter and `mkdocs.yml` values, which the theme shows as they are, and for HTML, SVG and
 XML files in `docs_dir`, which readers can open directly. Those files must be saved as UTF-8, the encoding they are
