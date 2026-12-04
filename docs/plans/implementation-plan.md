@@ -45,8 +45,8 @@ OrcaSonar, a separate service, which indexes the documents each publish exports.
 | D10 | The pilot publishes the vault's `PlatformServices/` folder in full, with wikilinks resolved and Bases views rendered as tables. When a note name exists in several folders, links resolve by `prefer_folders`. | |
 | D11 | Repository names in the public site registry are acceptable. | |
 
-Open: the build engine. Material for MkDocs 9.7 on MkDocs 1.6 builds everything today; Zensical 0.0.66 also builds
-both examples and the pilot vault. See [ADR-0003](../design/adr/0003-build-engine.md).
+Decided on 2026-12-02: sites build with Astro and Starlight from toolkit `v1.0.0`, and with Material for MkDocs 9.7
+on MkDocs 1.6 until they move. See [ADR-0003](../design/adr/0003-build-engine.md).
 
 ## 3. Architecture
 
@@ -147,7 +147,8 @@ Step-by-step commands, checks and troubleshooting: [Deploying](../site/deploy.md
       until `v0.1.1` ([write-up](../issues/2026-10-21-theme-script-missing-from-wheel.md)).
 - [x] Once OrcaSonar's stacks are in dev: documents appear under `docs/<slug>/` (`/platform/`'s, published by
       hand), and the chat panel answers (2026-10-15).
-- [ ] Engine bake-off, second pass: compare both engines side by side in beta, then settle ADR-0003.
+- [x] Settle the engine (2026-12-02): Astro and Starlight from toolkit `v1.0.0`, in place of a second bake-off pass
+      ([ADR-0003](../design/adr/0003-build-engine.md)).
 
 ### Production
 
@@ -180,8 +181,9 @@ Step-by-step commands, checks and troubleshooting: [Deploying](../site/deploy.md
 
 - [x] Dropped on 2026-11-17: the repository keeps no `.github/CODEOWNERS`; a reviewed pull request on `main` is the
       gate.
-- [ ] Release `v1.0.0` once ADR-0003 is settled, the first users' feedback is in, and a team outside platform
-      depends on the contract with a site of its own ([versioning](../site/runbook.md#versioning)).
+- [ ] Move every site to toolkit `v1.0.0`, on Astro and Starlight, one at a time and before 2027-05-05: the install
+      step, the Content Security Policy for search, CI, and the Authoring and Onboarding pages here first
+      ([ADR-0003](../design/adr/0003-build-engine.md)).
 
 ### Order of dependencies
 
@@ -209,7 +211,7 @@ Step-by-step commands, checks and troubleshooting: [Deploying](../site/deploy.md
 
 | Risk | Mitigation |
 | --- | --- |
-| Material for MkDocs gets only critical fixes; MkDocs 2.0 breaks plugins and theming | MkDocs 1.6 pinned; the preprocessing and theme are engine-neutral; Zensical bake-off (ADR-0003) |
+| Material for MkDocs gets only critical fixes, until 2027-05-05 | MkDocs 1.6 pinned until the sites move to toolkit `v1.0.0`, on Astro and Starlight, before that date (ADR-0003) |
 | The session code at the edge is custom | small, and covered by tests that execute the generated function and check a Lambda-minted cookie end to end |
 | The session key is part of the edge function's code | readable only inside the stage account, by principals that can generally read the bucket anyway; one config change rotates it (ADR-0002) |
 | Amplify tokens are readable by any script on the origin | no project scripts; one platform script; strict CSP |

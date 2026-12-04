@@ -94,7 +94,7 @@ prod deploy is tracked in its repository.
 
 | Open item | Where it is decided |
 | --- | --- |
-| The build engine: Material for MkDocs on MkDocs 1.6, or Zensical, after a side-by-side comparison in beta. | [ADR-0003](../design/adr/0003-build-engine.md) |
+| Every site moved to toolkit `v1.0.0`, on Astro and Starlight, one at a time and before Material for MkDocs's fixes end on 2027-05-05. | [ADR-0003](../design/adr/0003-build-engine.md); docs-toolkit's [plan](https://github.com/umccr/docs-toolkit/blob/main/docs/astro-starlight.md) |
 | Prod's canonical host: `DOCS_CANONICAL_HOST` set to `docs.umccr.org`, so the other prod host redirects to it. | `infrastructure/config.ts`; [Deploying](deploy.md#step-8-prod), step 3 |
 | Whether sites ask the dispatcher through GitHub OIDC instead of the public function URL; proposed and deferred on 2026-10-15. | [ADR-0009](../design/adr/0009-dispatch-from-github-actions.md) |
 | `umccr/docs-toolkit`'s rulesets, and immutable releases for the tags it carried over, `v0.2.0` to `v0.3.1`, made with `--latest=false` so that none becomes the sites' toolkit. | [its repository settings](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md#repository-settings) |
@@ -102,7 +102,6 @@ prod deploy is tracked in its repository.
 | `umccr/infrastructure`'s docs branch merged; it is already applied to dev and prod. | `umccr/infrastructure` |
 | A private security review, an accessibility check and an operational readiness review, and a check that a personal Google account cannot sign in to prod. | the [implementation plan](../plans/implementation-plan.md#production) |
 | Secret scanning, push protection and Dependabot for this repository. | the repository's settings |
-| `v1.0.0`, once the engine is decided, the first users' feedback is in, and a team outside the platform team depends on the contract. | [Versioning](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md#versioning), in umccr/docs-toolkit |
 
 The [implementation plan](../plans/implementation-plan.md#6-rollout) tracks the rollout item by item.
 

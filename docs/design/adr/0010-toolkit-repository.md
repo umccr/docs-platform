@@ -3,7 +3,9 @@
 **Status:** accepted, 2026-11-11. Supersedes the toolkit part of [0001](0001-repository-split.md) and
 [0008](0008-infrastructure-in-docs-platform.md), which kept the toolkit and theme in this repository. Amended by
 [0011](0011-latest-toolkit-release.md): sites build with the latest release unless the registry pins one, so moving
-them no longer takes a pull request here.
+them no longer takes a pull request here. Amended by [0003](0003-build-engine.md) on 2026-12-02: from `v1.0.0` the
+toolkit is TypeScript on Node.js, built on Astro and Starlight, installed with pnpm instead of pip, so its repository
+does need npm packages. The repository and the command keep their names.
 
 ## Context
 
