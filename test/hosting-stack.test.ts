@@ -398,13 +398,27 @@ describe.each(Object.values(AppStage))('%s', (appStage) => {
           }
         ).SecurityHeadersConfig.ContentSecurityPolicy.ContentSecurityPolicy
     );
-    const content = policies.find((csp) => csp.includes("'unsafe-inline'"));
+    const content = policies.find((csp) => csp.includes(new URL(SONAR_API_URLS[appStage]).origin));
     expect(content).toBeDefined();
     const connect = JSON.stringify(content).match(/connect-src ([^;]*);/)![1];
     expect(connect).toContain("'self'");
     expect(connect).toContain(new URL(SONAR_API_URLS[appStage]).origin);
     expect(connect).toContain('https://cognito-idp.');
     expect(connect.split(' ')).toHaveLength(3);
+  });
+
+  test('runs no inline script on any page, and scripts from this origin only', () => {
+    const policies = resources(template, 'AWS::CloudFront::ResponseHeadersPolicy').map((policy) =>
+      JSON.stringify(policy.Properties.ResponseHeadersPolicyConfig)
+    );
+    const scripts = policies
+      .map((policy) => policy.match(/script-src ([^;"]*)/)?.[1])
+      .filter((sources) => sources !== undefined);
+    // Content pages and the sign-in page; the session endpoint has default-src 'none' alone.
+    expect(scripts).toHaveLength(2);
+    for (const sources of scripts) {
+      expect(sources.trim()).toBe("'self'");
+    }
   });
 
   test('never lets a publisher touch CloudFront or the session key', () => {
