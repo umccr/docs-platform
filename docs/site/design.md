@@ -21,9 +21,7 @@ in [`infrastructure/`](https://github.com/umccr/docs-platform/tree/main/infrastr
 | D10 | The pilot publishes the vault's `PlatformServices/` folder in full, with wikilinks resolved and Bases views rendered as tables. When a note name exists in several folders, links resolve by `prefer_folders`. | |
 | D11 | Repository names in the public site registry are acceptable. | |
 | D12 | The toolkit and theme are in their own public repository, `umccr/docs-toolkit`, released as git tags with immutable GitHub releases; the registry pins a release for every site, `/platform/` included. | [ADR-0010](../design/adr/0010-toolkit-repository.md) |
-
-Open: the build engine. Material for MkDocs 9.7 on MkDocs 1.6 builds everything today; Zensical 0.0.66 also builds
-both examples and the pilot vault. See [ADR-0003](../design/adr/0003-build-engine.md).
+| D13 | Sites build with Astro and Starlight from toolkit `v1.0.0`, keeping their look, with their settings in `docs-site.yml`, moving one at a time before Material for MkDocs's fixes end on 2027-05-05; until then with Material for MkDocs 9.7 on MkDocs 1.6. | [ADR-0003](../design/adr/0003-build-engine.md) |
 
 The [design records](../design/adr/README.md) give each decision's reasons, and the decisions they replaced.
 
@@ -223,7 +221,8 @@ In prod, set `DOCS_CANONICAL_HOST` to `docs.umccr.org` in `config.ts` once the `
 
 | Risk | Mitigation |
 | --- | --- |
-| Material for MkDocs gets only critical fixes; MkDocs 2.0 breaks plugins and theming | MkDocs 1.6 pinned; the preprocessing and theme are engine-neutral; Zensical bake-off (ADR-0003) |
+| Material for MkDocs gets only critical fixes, until 2027-05-05 | MkDocs 1.6 pinned until the sites move to toolkit `v1.0.0`, on Astro and Starlight, before that date (ADR-0003) |
+| Starlight is still 0.x, and a minor release can change what the theme's overrides rely on | docs-toolkit's lockfile pins it, and each upgrade is a toolkit release tried on one site first (ADR-0003) |
 | The session code at the edge is custom | small, and covered by tests that execute the generated function and check a Lambda-minted cookie end to end |
 | The session key is part of the edge function's code | readable only inside the stage account, by principals that can generally read the bucket anyway; one config change rotates it (ADR-0002) |
 | Amplify tokens are readable by any script on the origin | no project scripts; one platform script; strict CSP |

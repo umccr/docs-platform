@@ -435,8 +435,10 @@ Retrying the failed run does not work: the self-update changed the pipeline, and
 
 - Toolkit releases are semantic versions, `vMAJOR.MINOR.PATCH`; umccr/docs-toolkit's
   [versioning](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md#versioning) says which change takes
-  which, and when `v1.0.0` comes. Until then a minor version may need sites to change, and it reaches every site that
-  follows `latest` like any other release.
+  which. `v1.0.0` is the toolkit on Astro and Starlight ([ADR-0003](../design/adr/0003-build-engine.md)): it needs a
+  new install step here, and reads a site's settings from `docs-site.yml` instead of `mkdocs.yml`, so sites move to it
+  pinned to its release candidates first. From then on, a breaking change takes a new major version, and it reaches
+  every site that follows `latest` like any other release.
 - A registry `toolkitRef` is `latest`, or a release tag or a full commit SHA of umccr/docs-toolkit; never a branch.
   The registry refuses anything else. A run's `TOOLKIT_REF` is always a tag or a commit: the fetch build resolves
   `latest`, and the site pipeline refuses a run started with anything else.
