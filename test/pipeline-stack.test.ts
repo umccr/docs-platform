@@ -31,6 +31,7 @@ import {
 import {
   DOCS_SITES_NOTIFICATION_RULE_NAME,
   DOCS_SITES_PIPELINE_NAME,
+  INSTALL_TOOLKIT_RELEASE,
   REFUSE_UNPINNED_TOOLKIT_REF,
 } from '../infrastructure/toolchain/sites-pipeline';
 import {
@@ -353,33 +354,92 @@ describe('site publishing', () => {
     return specs;
   };
 
-  test('stops with a reason, before pip, when the toolkit ref is unresolved, missing or has no engine pins', () => {
+  test('stops with a reason, before installing, when the toolkit ref is unresolved or missing', () => {
     for (const spec of toolkitBuildSpecs()) {
-      for (const reason of [
-        'is not a docs-toolkit release tag or full commit',
-        'has no ref',
-        'has no engine pins',
-      ]) {
+      for (const reason of ['is not a docs-toolkit release tag or full commit', 'has no ref']) {
         const check = spec.indexOf(reason);
         expect(check).toBeGreaterThan(-1);
-        expect(check).toBeLessThan(spec.indexOf('pip install --quiet --require-hashes'));
+        expect(check).toBeLessThan(spec.indexOf('pnpm install'));
+        expect(check).toBeLessThan(spec.indexOf('pip install'));
       }
     }
   });
 
-  test('installs the toolkit from a clone of umccr/docs-toolkit, its engine pinned by hash from the same ref', () => {
+  test('installs the toolkit from a clone of umccr/docs-toolkit, as its release needs', () => {
     for (const spec of toolkitBuildSpecs()) {
       expect(spec).toContain('git clone --quiet https://github.com/umccr/docs-toolkit.git');
-      expect(spec).toMatch(
-        /pip install --quiet --require-hashes --no-deps -r \\?"\$TOOLKIT_DIR\/requirements\/build\.txt\\?"/
-      );
-      expect(spec).toMatch(/pip install --quiet --no-deps \\?"\$TOOLKIT_DIR\\?"/);
+      expect(spec).toContain(JSON.stringify(INSTALL_TOOLKIT_RELEASE).slice(1, -1));
+      // Node.js for a v1 release, Python for a v0.x one.
+      expect(spec).toMatch(/\\?"nodejs\\?": ?\\?"24\\?"/);
+      expect(spec).toMatch(/\\?"python\\?": ?\\?"3\.12\\?"/);
+      expect(spec).toMatch(/\\?"TOOLKIT_BIN\\?": ?\\?"\/usr\/local\/bin\\?"/);
       // The toolkit is at the clone's root; nothing installs from docs-platform any more.
       expect(spec).not.toContain('$TOOLKIT_DIR/toolkit');
       expect(spec).not.toContain('umccr/docs-platform.git');
       // Each log says which release built or published the site.
       expect(spec).toContain('umccr-docs --version');
     }
+  });
+
+  describe('toolkit install', () => {
+    /**
+     * Runs the install on a clone holding `files`, with corepack, python and node replaced by stubs that log how they
+     * were called, as `<command> <cwd> <arguments>`.
+     */
+    const install = (files: string[]) => {
+      const root = mkdtempSync(join(tmpdir(), 'toolkit-install-'));
+      const [toolkit, bin, stubs] = ['docs-toolkit', 'bin', 'stubs'].map((name) =>
+        join(root, name)
+      );
+      for (const folder of [toolkit, bin, stubs]) mkdirSync(folder);
+      for (const file of files) {
+        mkdirSync(join(toolkit, file, '..'), { recursive: true });
+        writeFileSync(join(toolkit, file), '');
+      }
+      const log = join(root, 'log');
+      for (const command of ['corepack', 'python', 'node']) {
+        writeFileSync(join(stubs, command), `#!/bin/sh\necho "${command} $PWD $*" >> "${log}"\n`, {
+          mode: 0o755,
+        });
+      }
+      const env = {
+        PATH: `${stubs}:${process.env.PATH}`,
+        TOOLKIT_DIR: toolkit,
+        TOOLKIT_BIN: bin,
+        TOOLKIT_REF: 'v9.9.9',
+      };
+      const result = spawnSync('bash', ['-c', INSTALL_TOOLKIT_RELEASE], { env, encoding: 'utf8' });
+      const wrapper = join(bin, 'umccr-docs');
+      if (existsSync(wrapper)) spawnSync(wrapper, ['--version'], { env, encoding: 'utf8' });
+      const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [];
+      rmSync(root, { recursive: true, force: true });
+      return { status: result.status, output: result.stdout + result.stderr, calls, toolkit };
+    };
+
+    test('installs a v1 release with the pnpm it names, from its lockfile, and runs its command with Node.js', () => {
+      const { status, calls, toolkit } = install(['pnpm-lock.yaml', 'package.json']);
+      expect(status).toBe(0);
+      expect(calls).toEqual([
+        `corepack ${toolkit} pnpm install --frozen-lockfile --reporter=append-only`,
+        expect.stringMatching(new RegExp(`^node \\S+ ${toolkit}/scripts/cli\\.ts --version$`)),
+      ]);
+    });
+
+    test('installs a v0.x release with pip, its engine pinned by hash', () => {
+      const { status, calls, toolkit } = install(['requirements/build.txt', 'pyproject.toml']);
+      expect(status).toBe(0);
+      expect(calls.map((call) => call.replace(/^python \S+ /, 'python '))).toEqual([
+        `python -m pip install --quiet --require-hashes --no-deps -r ${toolkit}/requirements/build.txt`,
+        `python -m pip install --quiet --no-deps ${toolkit}`,
+      ]);
+    });
+
+    test('stops with a reason when the ref is neither', () => {
+      const { status, output, calls } = install(['README.md']);
+      expect(status).toBe(1);
+      expect(output).toContain('has no pnpm-lock.yaml and no engine pins');
+      expect(calls).toEqual([]);
+    });
   });
 
   describe('toolkit ref check', () => {

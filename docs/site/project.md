@@ -21,7 +21,7 @@ to its sources, through [OrcaSonar](https://github.com/umccr/orcasonar), a separ
 | Who | How |
 | --- | --- |
 | Readers | UMCCR staff, signed in through the `data-portal-<stage>` Cognito pool. Every signed-in reader can read every site and ask the chat panel; see [Reading](reading.md). |
-| Site owners | Teams that publish a site from their own repository: a `mkdocs.yml` and their Markdown, with no workflow, environment or secret. See [Onboarding a repository](onboarding.md) and [Authoring](authoring.md). |
+| Site owners | Teams that publish a site from their own repository: a `docs-site.yml` and their Markdown, with no workflow, environment or secret. See [Onboarding a repository](onboarding.md) and [Authoring](authoring.md). |
 | The platform team | Owns this repository and the site registry, deploys the platform, releases the toolkit and theme, and hears about failed releases in the alerts Slack channel. See [Deploying](deploy.md) and the [Runbook](runbook.md). |
 | OrcaSonar | Indexes the documents each publish exports into its ingest bucket, and answers the chat panel. It is deployed from its own repository. |
 
@@ -33,7 +33,7 @@ to its sources, through [OrcaSonar](https://github.com/umccr/orcasonar), a separ
 | `umccr/docs-toolkit` | the `umccr-docs` toolkit and the theme, released as git tags that the registry pins ([ADR-0010](../design/adr/0010-toolkit-repository.md)) |
 | `umccr/infrastructure` | the `docs-app` Cognito client and the docs certificate (Terraform) |
 | `umccr/orcasonar` | the chat API, its knowledge base and the bucket documents are exported to |
-| participating repositories | their Markdown and `mkdocs.yml` |
+| participating repositories | their Markdown and `docs-site.yml` (`mkdocs.yml` on a `v0.3` release) |
 
 [ADR-0008](../design/adr/0008-infrastructure-in-docs-platform.md) records why the infrastructure lives here rather than
 with UMCCR's other Terraform and CDK.
@@ -110,11 +110,11 @@ The [implementation plan](../plans/implementation-plan.md#6-rollout) tracks the 
 | Term | Meaning |
 | --- | --- |
 | site, slug | one documentation site, served at `/<slug>/`. The slug is also its prefix in the docs bucket and in OrcaSonar's ingest bucket, and never changes once published |
-| registry | `DOCS_SITES` in `infrastructure/sites.ts`: each site's slug, repository and title, and, where it differs from the defaults, its branch, `mkdocs.yml`, docs paths, toolkit ref and stages. The dispatcher's routes, the edge function's slug table and the catalogue all come from it |
+| registry | `DOCS_SITES` in `infrastructure/sites.ts`: each site's slug, repository and title, and, where it differs from the defaults, its branch, settings file, docs paths, toolkit ref and stages. The dispatcher's routes, the edge function's slug table and the catalogue all come from it |
 | docs paths | the globs whose changes publish a site; a push that changes none of them starts nothing |
-| toolkit, theme | `umccr-docs`, the Python package in `umccr/docs-toolkit` that checks, builds, verifies, exports and publishes a site, and the theme it ships |
+| toolkit, theme | `umccr-docs`, the command in `umccr/docs-toolkit` that checks, builds, verifies, exports and publishes a site, and the theme it ships |
 | toolkit ref | the `umccr/docs-toolkit` release a site builds with: `latest` (`DOCS_TOOLKIT_REF`), which each release resolves to the latest release's tag, unless the site pins a tag or commit |
-| contract | what a site's `mkdocs.yml` and Markdown may contain; see [Authoring](authoring.md) |
+| contract | what a site's `docs-site.yml` and Markdown may contain; see [Authoring](authoring.md) |
 | release | one build and publish of one site, numbered per site; an older release never replaces a newer one |
 | dispatcher | the Lambda the organisation webhook sends every push to; it starts a release for a push that changes a registered site |
 | fetch build | the CodeBuild project that clones a release's commit and starts the site pipeline with it |

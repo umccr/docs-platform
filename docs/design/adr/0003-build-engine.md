@@ -80,8 +80,9 @@ The plan, with the toolkit's new layout and the steps, is docs-toolkit's
 - **The site pipeline installs by release.** A toolkit release with `pnpm-lock.yaml` installs with Node.js 24,
   corepack and `pnpm install --frozen-lockfile`; an older one with pip, as before, until no site pins a `v0.x`
   release. The CI that builds `/platform/` installs the same way.
-- **Pages' Content Security Policy gains `'wasm-unsafe-eval'` and `worker-src 'self' blob:`** for search. Pages still
-  cannot hold scripts, so this lets only the platform's own code compile WebAssembly.
+- **Pages' Content Security Policy gains `'wasm-unsafe-eval'`** for search. Pages still cannot hold scripts, so this
+  lets only the platform's own code compile WebAssembly. Pagefind's worker is a file on the site,
+  `pagefind/pagefind-worker.js`, which `script-src 'self'` already allows.
 - **Readers see the same pages, with full page loads.** Material swapped pages in place. Starlight loads each page,
   so the chat panel keeps its conversation in session storage and reloads it from OrcaSonar's history. Each page type
   is compared with `v0.3` in screenshots before a site moves.

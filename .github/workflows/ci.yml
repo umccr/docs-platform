@@ -23,15 +23,25 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
-      # The toolkit at DOCS_TOOLKIT_REF, from umccr/docs-toolkit, as the site pipeline installs it. `latest` is the
-      # latest release, found as the fetch build finds it (RESOLVE_LATEST_TOOLKIT in
-      # infrastructure/toolchain/fetch-build.ts), so a toolkit release shows here on the next run. Then the engine
-      # with hashes from that release's requirements/build.txt, and the package. The toolkit's own tests and the
-      # strict builds of its examples run there.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      # The toolkit and settings the site pipeline would build /platform/ with: the toolkitRef and configPath of
+      # PLATFORM_SITE in infrastructure/sites.ts, or the registry's defaults. `latest` is the latest release, found as
+      # the fetch build finds it (RESOLVE_LATEST_TOOLKIT in infrastructure/toolchain/fetch-build.ts), so a toolkit
+      # release shows here on the next run. The release is installed as the pipeline installs it
+      # (INSTALL_TOOLKIT_RELEASE in infrastructure/toolchain/sites-pipeline.ts): with pnpm from v1.0.0, with pip
+      # before. The toolkit's own tests and the builds of its examples run there.
       - name: Install the toolkit
         run: |
-          ref="$(sed -n "s/^export const DOCS_TOOLKIT_REF = '\([^']*\)';$/\1/p" infrastructure/sites.ts)"
-          : "${ref:?no DOCS_TOOLKIT_REF line in infrastructure/sites.ts}"
+          registry=infrastructure/sites.ts
+          platform="$(sed -n '/^export const PLATFORM_SITE: DocsSite = {$/,/^};$/p' "$registry")"
+          ref="$(sed -n "s/^  toolkitRef: '\([^']*\)',$/\1/p" <<<"$platform")"
+          ref="${ref:-$(sed -n "s/^export const DOCS_TOOLKIT_REF = '\([^']*\)';$/\1/p" "$registry")}"
+          config="$(sed -n "s/^  configPath: '\([^']*\)',$/\1/p" <<<"$platform")"
+          config="${config:-$(sed -n "s/^const DEFAULT_CONFIG_PATH = '\([^']*\)';$/\1/p" "$registry")}"
+          : "${ref:?no toolkit ref for the platform site in $registry}"
+          : "${config:?no settings file for the platform site in $registry}"
           if [ "$ref" = latest ]; then
             location="$(curl -fsS --retry 3 --max-time 30 -o /dev/null -w '%{redirect_url}' https://github.com/umccr/docs-toolkit/releases/latest)"
             ref="${location#https://github.com/umccr/docs-toolkit/releases/tag/}"
@@ -40,14 +50,30 @@ jobs:
               exit 1
             fi
           fi
-          echo "Building /platform/ with umccr/docs-toolkit $ref" | tee -a "$GITHUB_STEP_SUMMARY"
-          python -m pip install --require-hashes --no-deps \
-            -r "https://raw.githubusercontent.com/umccr/docs-toolkit/$ref/requirements/build.txt"
-          python -m pip install --no-deps "git+https://github.com/umccr/docs-toolkit.git@$ref"
+          echo "Building /platform/ from $config with umccr/docs-toolkit $ref" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "CONFIG_PATH=$config" >> "$GITHUB_ENV"
+          export TOOLKIT_DIR="$RUNNER_TEMP/docs-toolkit" TOOLKIT_BIN="$RUNNER_TEMP/bin" TOOLKIT_REF="$ref"
+          git clone --quiet https://github.com/umccr/docs-toolkit.git "$TOOLKIT_DIR"
+          git -C "$TOOLKIT_DIR" checkout --quiet "$TOOLKIT_REF"
+          mkdir -p "$TOOLKIT_BIN" && echo "$TOOLKIT_BIN" >> "$GITHUB_PATH"
+          if [ -f "$TOOLKIT_DIR/pnpm-lock.yaml" ]; then
+            export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+            (cd "$TOOLKIT_DIR" && corepack pnpm install --frozen-lockfile --reporter=append-only)
+            # shellcheck disable=SC2016 # "$@" is the wrapper's, expanded when it runs
+            printf '#!/bin/sh\nexec node %s/scripts/cli.ts "$@"\n' "$TOOLKIT_DIR" > "$TOOLKIT_BIN/umccr-docs"
+            chmod +x "$TOOLKIT_BIN/umccr-docs"
+          elif [ -f "$TOOLKIT_DIR/requirements/build.txt" ]; then
+            python -m pip install --quiet --require-hashes --no-deps -r "$TOOLKIT_DIR/requirements/build.txt"
+            python -m pip install --quiet --no-deps "$TOOLKIT_DIR"
+          else
+            echo "docs-toolkit at $TOOLKIT_REF has no pnpm-lock.yaml and no engine pins (requirements/build.txt): point the site toolkitRef at a release from v0.2.0"
+            exit 1
+          fi
       - name: Build and check
         run: |
-          umccr-docs check --config mkdocs.yml
-          umccr-docs build --config mkdocs.yml --site-dir "$RUNNER_TEMP/platform"
+          umccr-docs --version
+          umccr-docs check --config "$CONFIG_PATH"
+          umccr-docs build --config "$CONFIG_PATH" --site-dir "$RUNNER_TEMP/platform"
           umccr-docs verify-site "$RUNNER_TEMP/platform"
 
   infrastructure:

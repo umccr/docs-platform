@@ -42,8 +42,8 @@ GitHub sends a ping when the webhook is saved; the dispatcher answers 200. Check
 
 ## Register a site
 
-Registering a repository's documentation at `docs.umccr.org/<slug>/`. The site's own side is one `mkdocs.yml`; see
-[Onboarding a repository](onboarding.md).
+Registering a repository's documentation at `docs.umccr.org/<slug>/`. The site's own side is one `docs-site.yml`;
+see [Onboarding a repository](onboarding.md).
 
 ### 1. Register the site
 
@@ -65,8 +65,8 @@ differs from the templates' layout:
 | --- | --- |
 | `description` | none |
 | `branch` | `main`: pushes to it publish the site |
-| `configPath` | `mkdocs.yml` |
-| `docsPaths` | `docs/**` and the configuration file, in the configuration's folder: a push that changes none of them publishes nothing |
+| `configPath` | `docs-site.yml`; `mkdocs.yml` for a site on a `v0.3` release |
+| `docsPaths` | `docs/**` and the settings file, in the settings' folder: a push that changes none of them publishes nothing |
 | `toolkitRef` | `DOCS_TOOLKIT_REF`, `latest`: the toolkit's latest release when each release of the site starts. A docs-toolkit release tag or full commit SHA pins the site to it; never a branch |
 | `stages` | beta (dev), then prod: the platform's two stages |
 
@@ -75,6 +75,8 @@ differs from the templates' layout:
 - **Docs paths**: globs relative to the repository root. Set them when the pages are not in `docs/`, as for an
   Obsidian vault, and keep them tight in code repositories, so code-only pushes don't rebuild the site.
 - **Registry visibility**: this repository is public, so the repository name becomes public too.
+- **Until `v1.0.0` is released**, `latest` is a `v0.3` release, which reads `mkdocs.yml` only: pin a new site's
+  `toolkitRef` to the newest `v1.0.0` release candidate.
 
 Merging starts `DocsInfrastructurePipeline`. Its self-update gives the dispatcher the new routing entry, and each
 stage deploy adds the slug to the edge function and the catalogue. Registering a site before its first push is
@@ -340,8 +342,9 @@ The commands run with toolchain credentials (`bastion-admin`) unless a step says
    curl -fsS -o /dev/null -w '%{redirect_url}\n' https://github.com/umccr/docs-toolkit/releases/latest
    ```
 
-2. Nothing merges here. CI's next run builds `/platform/` with the release, and "Strict build of the platform site"
-   names it in its summary. A red build there is the first sign that the release cannot build a site.
+2. Nothing merges here. Unless `/platform/` pins a release, CI's next run builds it with the release, and "Strict
+   build of the platform site" names it in its summary. A red build there is the first sign that the release cannot
+   build a site.
 3. Each site that follows `latest` builds with it at its next push under its docs paths. The run's `TOOLKIT_REF` is
    the tag, and its Build log prints `umccr-docs <version>`.
 4. [Rebuild the sites that should not wait](#rebuild-the-sites-that-should-not-wait), and [check](#check) them.
@@ -401,9 +404,9 @@ Each stage's `sites/<slug>/_publish.json` shows the new release; read it with th
 
 Pin a site that must not move yet, such as one that needs changes before a breaking release, or one that tries a
 pre-release (`v0.4.0-rc.1`) before the others. On a branch off `main`, set the site's `toolkitRef` in
-`infrastructure/sites.ts` to the tag, and add a changelog entry saying why. For `/platform/`, change
-`test/sites.test.ts` too. CI builds `/platform/` with `DOCS_TOOLKIT_REF`, so a pin on `/platform/` alone shows only
-in its releases.
+`infrastructure/sites.ts` to the tag, change what `test/sites.test.ts` expects of the site, and add a changelog entry
+saying why. CI builds `/platform/` with its entry's `toolkitRef` and `configPath`, so a pin on `/platform/` shows in
+the pull request's checks.
 
 The merge starts `UMCCR-DocsInfrastructure` (pipeline 1), whose self-update gives the dispatcher the pinned route;
 then it deploys beta and waits at `PromoteToProd`, with no change in either stage. Approve once beta has deployed.
@@ -430,6 +433,41 @@ as it was. Once the self-update is done:
    ([After a toolkit release](#after-a-toolkit-release), step 1).
 
 Retrying the failed run does not work: the self-update changed the pipeline, and a retry keeps the old variables.
+
+### Move a site to toolkit v1
+
+Toolkit `v1.0.0` builds with Astro and Starlight, and reads a site's settings from `docs-site.yml` instead of
+`mkdocs.yml` ([ADR-0003](../design/adr/0003-build-engine.md)). Sites move one at a time, each pinned to the newest
+release candidate: `/orcasonar/`, then `/platform/`, then `/management-knowledgebase/`. A site moves in two pull
+requests, merged in this order:
+
+1. **Its registry entry, here.** In `infrastructure/sites.ts`, set the entry's `toolkitRef` to the release candidate,
+   such as `'v1.0.0-rc.1'`, and remove its `configPath: 'mkdocs.yml'`, so it takes the default, `docs-site.yml`. Where
+   the entry lists `docsPaths`, replace `mkdocs.yml` there with `docs-site.yml`. Change what `test/sites.test.ts`
+   expects of the site to match, and add a changelog entry. Merge, and wait for pipeline 1's self-update
+   ([Pin a site to a release](#pin-a-site-to-a-release)); then approve prod, which changes nothing there. From then on
+   the site's pushes build from `docs-site.yml` with the candidate, so they fail at Build until step 2 merges, and the
+   live site stays as it was.
+2. **The site's own pull request.** It adds `docs-site.yml`, as `umccr-docs check --config mkdocs.yml` prints it,
+   deletes `mkdocs.yml`, and fixes what the candidate's `check` reports
+   ([Moving from mkdocs.yml](authoring.md#moving-from-mkdocsyml)). Check it first with the candidate
+   ([Onboarding](onboarding.md#2-add-the-settings)). Its merge changes `docs-site.yml`, under the new docs paths, so
+   it publishes the site with the candidate. Watch that release, then [check](#check) the site in dev and prod.
+
+`/platform/`'s entry and pages are both in this repository, so it moves in one pull request with both steps: CI builds
+`/platform/` with the entry's `toolkitRef` and `configPath`, so the pull request's checks build it with the candidate.
+The merge's own release still uses the old entry and fails at Build; once the self-update is done, start one by hand
+with `CONFIG_PATH` `docs-site.yml` ([A merge that changes `/platform/`'s own registry
+entry](#a-merge-that-changes-platforms-own-registry-entry)).
+
+Once every site builds with the candidate, release `v1.0.0`, and remove each site's `toolkitRef` in one pull request,
+so they follow `latest` again.
+
+To move a site back, registry first again: set its entry's `toolkitRef` to `'v0.3.3'` or a later `v0.3` release,
+never `latest` once `v1.0.0` is out, and its `configPath` to `'mkdocs.yml'`, with its `docsPaths` as they were. Once
+the self-update is done, revert the site's pull request: that restores `mkdocs.yml` and publishes the site. `v0.3.3`
+is the oldest release a site may go back to
+([A CSP change that needs a toolkit release](#a-csp-change-that-needs-a-toolkit-release)).
 
 ### Versioning
 
@@ -492,6 +530,8 @@ release that builds but publishes something wrong:
   latest release**, and save; immutable releases allow it. Sites that follow `latest` build with it again from their
   next push, with nothing deployed here. The next release made there becomes latest if no released version is higher.
 - **One site**: [pin it](#pin-a-site-to-a-release) to the previous tag.
+- **Across `v1.0.0`**: a `v0.3` release reads `mkdocs.yml`, so marking one latest stops every site on
+  `docs-site.yml` at Build. Move a site back as [Move a site to toolkit v1](#move-a-site-to-toolkit-v1) says, instead.
 
 Not before `v0.3.3`, once the policy runs no inline script ([A CSP change that needs a toolkit
 release](#a-csp-change-that-needs-a-toolkit-release)): pages built with an earlier release lose the theme's scripts.
