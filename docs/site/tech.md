@@ -16,7 +16,7 @@ fits together, in [Design](design.md).
 | Package manager | pnpm `10.34.5` through Corepack |
 | Sign-in page | Amplify `^6.22.1`, bundled by esbuild `^0.28.2` when the app is synthesized |
 | Lambdas | the session Lambda checks tokens with `aws-jwt-verify` `^5.2.1`; the dispatcher matches docs paths with `minimatch` `^11.0.4`. AWS SDK v3: `client-secrets-manager` in both, `client-dynamodb` and `client-codebuild` in the dispatcher |
-| Toolkit and theme | `umccr-docs` from [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit), at its latest release unless a site pins one (`DOCS_TOOLKIT_REF`): Python 3.12, Material for MkDocs on MkDocs 1.6, and the theme's copy of Mermaid. Its [CONTRIBUTING.md](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md) lists their versions |
+| Toolkit and theme | `umccr-docs` from [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit), at its latest release unless a site pins one (`DOCS_TOOLKIT_REF`): from `v1.0.0`, Astro and Starlight on Node.js 24, installed with pnpm; before it, Material for MkDocs on MkDocs 1.6 with Python 3.12, installed with pip; and the theme's copy of Mermaid. Its [CONTRIBUTING.md](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md) lists their versions |
 | Tests | jest `^30.5.1` with ts-jest for the CDK app and the code it deploys |
 | Lint and format | ESLint `^10.14.0` with typescript-eslint and Prettier `^3.9.6` for the CDK app |
 | Repository checks | pre-commit, `4.7.0` in CI, with its hooks pinned by commit: detect-secrets `1.5.0`; actionlint `1.7.12` and zizmor `1.30.1` for the workflows; pre-commit-hooks `6.0.0` |
@@ -52,7 +52,7 @@ docs-platform/
 ```
 
 The toolkit and theme, `umccr-docs`, are in [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit): the
-package, its tests and examples, and the `mkdocs.yml` templates sites start from
+package, its tests and examples, and the `docs-site.yml` template sites start from
 ([ADR-0010](../design/adr/0010-toolkit-repository.md)).
 
 ## Commands
@@ -69,9 +69,9 @@ Node.js 22 or later with pnpm through Corepack, and [pre-commit](https://pre-com
 | `make audit-fix` | overrides that force patched dependency versions |
 | `make clean` | build output, and what a preview of this site leaves; `node_modules` stays |
 
-CI builds this site strictly with the toolkit's latest release, as the site pipeline does. To preview it, install the
-toolkit as any site owner does ([Onboarding](onboarding.md#2-add-the-configuration)) and run `umccr-docs serve` at the
-repository root.
+CI builds this site with the toolkit release and settings file its registry entry names, as the site pipeline does.
+To preview it, install that release as any site owner does ([Onboarding](onboarding.md#2-add-the-settings)) and run
+its `serve` at the repository root, with `--config` the entry's `configPath`.
 
 ## Tests and CI
 
@@ -79,12 +79,12 @@ repository root.
   function in a harness against cookies the session Lambda's code minted; and covers the session Lambda and its
   signing key, the dispatcher, the sign-in page, the site registry, and pipeline 1's trigger paths.
 - **CI** (`.github/workflows/ci.yml`), on every pull request and every push to `main`: "Strict build of the platform
-  site", with the toolkit's latest release, which its summary names; "CDK app tests, lint and synth"; and "Workflows and
-  secrets", the pre-commit hooks. `main`'s ruleset should require all three ([Repository
+  site", with the toolkit release and settings `/platform/`'s registry entry names, which its summary shows, installed
+  as the site pipeline installs it; "CDK app tests, lint and synth"; and "Workflows and secrets", the pre-commit hooks. `main`'s ruleset should require all three ([Repository
   settings](runbook.md#repository-settings)).
 - **Pipeline 1** runs the jest tests again before it synthesizes.
-- **The toolkit's tests**, its theme script's among them, and the strict builds of its examples run in
-  umccr/docs-toolkit's CI.
+- **The toolkit's tests**, its theme's scripts among them, and the builds of its examples run in umccr/docs-toolkit's
+  CI.
 
 ## Conventions
 
@@ -115,7 +115,7 @@ repository root.
 
 | When you change | Also change |
 | --- | --- |
-| a site's entry in `infrastructure/sites.ts` | nothing else here: the dispatcher's routes, the edge function's slug table and the catalogue all derive from it. The site's `mkdocs.yml` needs `site_url` `https://docs.umccr.org/<slug>/`. For `/platform/`, `test/sites.test.ts` too |
+| a site's entry in `infrastructure/sites.ts` | nothing else here: the dispatcher's routes, the edge function's slug table and the catalogue all derive from it. The site's `docs-site.yml` has the same `slug`; on a `v0.3` release, its `mkdocs.yml` has `site_url` `https://docs.umccr.org/<slug>/`. For `/platform/`, keep `configPath` and `toolkitRef` on one line each: CI reads them |
 | `DOCS_TOOLKIT_REF` | nothing for a toolkit release: it is `latest`. Keep its line as it is: CI reads it, and `test/sites.test.ts` checks it. A tag there would pin every site that pins none of its own, and must be released in umccr/docs-toolkit first |
 | how the latest release is found, `RESOLVE_LATEST_TOOLKIT` in `infrastructure/toolchain/fetch-build.ts` | CI's "Install the toolkit" step, which finds it the same way; `test/sites.test.ts` checks that they match |
 | `DOCS_DOMAIN_NAMES` | the Cognito callback URLs (`umccr/infrastructure` `cognito_aai/app_docs.tf`) and the certificate (`umccr_docs_domain`) |

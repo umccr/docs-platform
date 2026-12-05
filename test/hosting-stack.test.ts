@@ -414,11 +414,12 @@ describe.each(Object.values(AppStage))('%s', (appStage) => {
     const scripts = policies
       .map((policy) => policy.match(/script-src ([^;"]*)/)?.[1])
       .filter((sources) => sources !== undefined);
-    // Content pages and the sign-in page; the session endpoint has default-src 'none' alone.
-    expect(scripts).toHaveLength(2);
-    for (const sources of scripts) {
-      expect(sources.trim()).toBe("'self'");
-    }
+    // Content pages and the sign-in page; the session endpoint has default-src 'none' alone. Content pages may also
+    // compile WebAssembly, for search; neither may run inline or evaluated script.
+    expect(scripts.map((sources) => sources.trim()).sort()).toEqual([
+      "'self'",
+      "'self' 'wasm-unsafe-eval'",
+    ]);
   });
 
   test('never lets a publisher touch CloudFront or the session key', () => {

@@ -27,7 +27,7 @@ which indexes the documents each publish exports.
 | `umccr/docs-toolkit` | the `umccr-docs` toolkit and the theme, released as git tags that the registry pins |
 | `umccr/infrastructure` | the `docs-app` Cognito client and the docs certificate (Terraform) |
 | `umccr/orcasonar` | the chat API, its knowledge base and the bucket documents are exported to |
-| participating repositories | their Markdown and `mkdocs.yml` |
+| participating repositories | their Markdown and `docs-site.yml` (`mkdocs.yml` on a `v0.3` release) |
 
 See [ADR-0008](docs/design/adr/0008-infrastructure-in-docs-platform.md) for why the infrastructure lives here. The
 `/platform/` site is built from [docs/site/](docs/site/index.md) with the root `mkdocs.yml`: the catalogue, the pages
@@ -86,12 +86,11 @@ make audit-fix   # overrides forcing patched dependency versions
 `make install` installs the pre-commit hooks as a git hook: each commit runs them on the files it changes, and
 `make check` runs them on every tracked file, as CI does.
 
-The `/platform/` site builds with the toolkit's latest release from
-[umccr/docs-toolkit](https://github.com/umccr/docs-toolkit) (`DOCS_TOOLKIT_REF` in `infrastructure/sites.ts` is
-`latest`), and CI builds it strictly with that release on every pull request. To preview it, install the toolkit as any
-site owner does ([Onboarding](docs/site/onboarding.md#2-add-the-configuration)) and run `umccr-docs serve` here. A
-docs-toolkit checkout with `make install` done there previews it with that checkout's toolkit:
-`../docs-toolkit/.venv/bin/umccr-docs serve`.
+The `/platform/` site builds with the release of [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit) and the
+settings file its registry entry names, `PLATFORM_SITE` in `infrastructure/sites.ts`: the latest release unless it pins
+one, as `DOCS_TOOLKIT_REF` is `latest`. CI builds it the same way on every pull request. To preview it, install that
+release as any site owner does ([Onboarding](docs/site/onboarding.md#2-add-the-settings)) and run its `serve` here, with
+`--config` the entry's `configPath`.
 
 ## Repository visibility
 

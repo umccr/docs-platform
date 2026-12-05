@@ -15,7 +15,7 @@ import { AppStage } from './stages';
  * Adding a site here does not publish anything. It becomes reachable at its next push to {@link DocsSite.branch}.
  *
  * Only `slug`, `repo` and `title` are required. Every other field has a default ({@link resolveDocsSite}) that suits
- * a repository laid out like the templates in umccr/docs-toolkit, with `mkdocs.yml` at the root and the pages in
+ * a repository laid out like the template in umccr/docs-toolkit, with `docs-site.yml` at the root and the pages in
  * `docs/`; an entry sets only what differs.
  */
 export interface DocsSite {
@@ -38,13 +38,17 @@ export interface DocsSite {
   /** The branch whose pushes publish the site. Default: `main`. */
   readonly branch?: string;
 
-  /** Path of the site's `mkdocs.yml`, relative to the repository root. Default: `mkdocs.yml`. */
+  /**
+   * Path of the site's settings, relative to the repository root: `docs-site.yml` for toolkit `v1.0.0` on, or
+   * `mkdocs.yml` for a site that still builds with a `v0.x` release, which cannot read `docs-site.yml`. It must suit
+   * {@link DocsSite.toolkitRef}. Default: `docs-site.yml`.
+   */
   readonly configPath?: string;
 
   /**
    * Repository paths, as globs, whose changes publish the site. A push that changes none of them is ignored, so
-   * unrelated changes in a code repository with a docs folder start nothing. Default: `docs/**` and the
-   * configuration file, in the configuration's folder: MkDocs's own `docs_dir`, `docs`, beside `mkdocs.yml`.
+   * unrelated changes in a code repository with a docs folder start nothing. Default: `docs/**` and the settings
+   * file, in the settings' folder: the toolkit's default docs folder, `docs`, beside `docs-site.yml`.
    */
   readonly docsPaths?: string[];
 
@@ -84,9 +88,16 @@ export const DOCS_TOOLKIT_REF = 'latest';
 
 const DEFAULT_BRANCH = 'main';
 
-const DEFAULT_CONFIG_PATH = 'mkdocs.yml';
+/**
+ * Toolkit `v1.0.0`'s settings file. Keep it on one line, as it is: CI reads it from there to build `/platform/` with
+ * the file the site pipeline would.
+ */
+const DEFAULT_CONFIG_PATH = 'docs-site.yml';
 
-/** `docs/**` and the configuration file, in the configuration's folder. */
+/** The settings files of the toolkit's releases: `v1.0.0` on, and `v0.x`. */
+export const CONFIG_FILES = ['docs-site.yml', 'mkdocs.yml'];
+
+/** `docs/**` and the settings file, in the settings' folder. */
 const defaultDocsPaths = (configPath: string): string[] => {
   const folder = configPath.slice(0, configPath.lastIndexOf('/') + 1);
   return [`${folder}docs/**`, configPath];
@@ -133,9 +144,11 @@ const PATH_PATTERN = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[^\s]+$/;
 export const RESERVED_SLUGS = ['sites'];
 
 /**
- * The docs platform's own site, in `docs/site/` with its `mkdocs.yml` at the repository root: the catalogue, onboarding
+ * The docs platform's own site, in `docs/site/` with its settings at the repository root: the catalogue, onboarding
  * and conventions, and the platform's project pages (design, deploying, the runbook). `/` redirects here. The rest of
  * `docs/` (design records, plans, issue write-ups) is not part of it, so its docs paths name `docs/site/` only.
+ *
+ * CI builds it as the site pipeline would, with the `configPath` and `toolkitRef` set here: keep each on one line.
  */
 export const PLATFORM_SITE: DocsSite = {
   slug: 'platform',
@@ -143,6 +156,8 @@ export const PLATFORM_SITE: DocsSite = {
   title: 'UMCCR docs platform',
   description:
     'Catalogue of UMCCR documentation, how to publish yours, and how the platform is built and run.',
+  // Until it moves to toolkit v1 (docs-toolkit's docs/astro-starlight.md).
+  configPath: 'mkdocs.yml',
   docsPaths: ['mkdocs.yml', 'docs/site/**'],
 };
 
@@ -152,6 +167,8 @@ export const MANAGEMENT_KNOWLEDGEBASE_SITE: DocsSite = {
   repo: 'umccr/management-knowledgebase',
   title: 'Management knowledgebase',
   description: 'Platform Services projects, decisions, priorities and working conventions.',
+  // Until it moves to toolkit v1.
+  configPath: 'mkdocs.yml',
   docsPaths: ['PlatformServices/**', 'mkdocs.yml'],
 };
 
@@ -161,6 +178,8 @@ export const ORCASONAR_SITE: DocsSite = {
   repo: 'umccr/orcasonar',
   title: 'OrcaSonar',
   description: 'The service behind the chat panel: its design, API, deployment and operation.',
+  // Until it moves to toolkit v1.
+  configPath: 'mkdocs.yml',
 };
 
 /**
@@ -175,8 +194,9 @@ export const DOCS_SITES: DocsSite[] = [
 
 /**
  * Throw if the registry is unusable, once each entry's defaults are filled in: an invalid, reserved or duplicate slug,
- * a missing title, a malformed repository, branch or path, a toolkit ref that is not `latest`, a release tag or a
- * commit, two sites on one repository and branch, or a site with no stage to publish to.
+ * a missing title, a malformed repository, branch or path, settings that are neither `docs-site.yml` nor
+ * `mkdocs.yml`, a toolkit ref that is not `latest`, a release tag or a commit, two sites on one repository and branch,
+ * or a site with no stage to publish to.
  */
 export const validateDocsSites = (sites: DocsSite[]): void => {
   const seen = new Set<string>();
@@ -220,6 +240,12 @@ export const validateDocsSites = (sites: DocsSite[]): void => {
 
     if (!PATH_PATTERN.test(site.configPath)) {
       throw new Error(`Docs site '${site.slug}' has an invalid config path '${site.configPath}'`);
+    }
+    // The toolkit reads its settings by file name: `docs-site.yml` from v1.0.0, `mkdocs.yml` before.
+    if (!CONFIG_FILES.includes(site.configPath.slice(site.configPath.lastIndexOf('/') + 1))) {
+      throw new Error(
+        `Docs site '${site.slug}' has config path '${site.configPath}'; name ${CONFIG_FILES.join(' or ')}`
+      );
     }
     if (site.docsPaths.length === 0 || !site.docsPaths.every((glob) => PATH_PATTERN.test(glob))) {
       throw new Error(

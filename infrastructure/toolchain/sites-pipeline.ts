@@ -51,7 +51,7 @@ export const DOCS_SITES_PIPELINE_VARIABLES = {
   REPO: 'GitHub owner/repo the commit came from',
   COMMIT: 'the pushed commit',
   RELEASE: "the site's release number; a publish skips if a newer release is live",
-  CONFIG_PATH: "path of the site's mkdocs.yml",
+  CONFIG_PATH: "path of the site's settings: docs-site.yml from toolkit v1.0.0, mkdocs.yml before",
   TOOLKIT_REF:
     'docs-toolkit release tag or full commit that builds and publishes the site (never latest)',
   STAGES: 'comma-separated stages the site publishes to (beta, prod)',
@@ -69,25 +69,51 @@ export const REFUSE_UNPINNED_TOOLKIT_REF =
   '{ echo "TOOLKIT_REF \'$TOOLKIT_REF\' is not a docs-toolkit release tag or full commit: the fetch build resolves latest, so a release started by hand names the tag"; exit 1; }';
 
 /**
- * Install the toolkit at `TOOLKIT_REF`, with the engine pinned by hash from the same ref, and log its version.
- * docs-toolkit is public, so the clone needs no credentials. Its tags from `v0.2.0` hold what `toolkit/` held at the
- * same tags here (ADR-0010); `v0.1.x`, with its pins outside `toolkit/`, did not move. CI installs the same to build
- * `/platform/`.
+ * Installs the toolkit cloned into `$TOOLKIT_DIR` the way its release needs, and puts `umccr-docs` in `$TOOLKIT_BIN`,
+ * which is on the path:
+ *
+ * - `v1.0.0` on, TypeScript run by Node.js (ADR-0003): a `pnpm-lock.yaml`. Corepack runs the pnpm the release names in
+ *   its `package.json`, which installs the lockfile's packages, frozen, and no install scripts. `umccr-docs` is a
+ *   wrapper that runs the release's `scripts/cli.ts`.
+ * - `v0.2.0` to `v0.3.x`, Python on MkDocs: `requirements/build.txt`, the engine pinned by hash, then the package.
+ *
+ * A ref with neither, such as a commit from before `v0.2.0`, stops with what to do instead of failing in an installer.
+ * Both stay until no site pins a `v0.x` release.
+ */
+export const INSTALL_TOOLKIT_RELEASE = [
+  'if [ -f "$TOOLKIT_DIR/pnpm-lock.yaml" ]; then',
+  '  export COREPACK_ENABLE_DOWNLOAD_PROMPT=0',
+  '  (cd "$TOOLKIT_DIR" && corepack pnpm install --frozen-lockfile --reporter=append-only)',
+  `  printf '#!/bin/sh\\nexec node %s/scripts/cli.ts "$@"\\n' "$TOOLKIT_DIR" > "$TOOLKIT_BIN/umccr-docs"`,
+  '  chmod +x "$TOOLKIT_BIN/umccr-docs"',
+  'elif [ -f "$TOOLKIT_DIR/requirements/build.txt" ]; then',
+  '  python -m pip install --quiet --require-hashes --no-deps -r "$TOOLKIT_DIR/requirements/build.txt"',
+  '  python -m pip install --quiet --no-deps "$TOOLKIT_DIR"',
+  'else',
+  '  echo "docs-toolkit at $TOOLKIT_REF has no pnpm-lock.yaml and no engine pins (requirements/build.txt): point the site toolkitRef at a release from v0.2.0"',
+  '  exit 1',
+  'fi',
+].join('\n');
+
+/**
+ * Install the toolkit at `TOOLKIT_REF` and log its version. docs-toolkit is public, so the clone needs no
+ * credentials. Its tags from `v0.2.0` hold what `toolkit/` held at the same tags here (ADR-0010); `v0.1.x`, with its
+ * pins outside `toolkit/`, did not move. CI installs the same to build `/platform/`.
  */
 const INSTALL_TOOLKIT = [
   REFUSE_UNPINNED_TOOLKIT_REF,
   `git clone --quiet ${TOOLKIT_REPOSITORY} "$TOOLKIT_DIR"`,
   // A ref that does not exist, such as a release tag the registry names before the tag is pushed.
   'git -C "$TOOLKIT_DIR" checkout --quiet "$TOOLKIT_REF" || { echo "docs-toolkit has no ref $TOOLKIT_REF: push the tag, or point the site toolkitRef at a ref that exists"; exit 1; }',
-  // A ref without the engine's pins, such as a commit from before v0.2.0, otherwise fails in pip with a missing file.
-  // Say what to do instead.
-  'test -f "$TOOLKIT_DIR/requirements/build.txt" || { echo "docs-toolkit at $TOOLKIT_REF has no engine pins (requirements/build.txt): point the site toolkitRef at a release from v0.2.0"; exit 1; }',
-  'python -m pip install --quiet --require-hashes --no-deps -r "$TOOLKIT_DIR/requirements/build.txt"',
-  'python -m pip install --quiet --no-deps "$TOOLKIT_DIR"',
+  INSTALL_TOOLKIT_RELEASE,
   'umccr-docs --version',
 ];
 
-const PYTHON_VERSION = '3.12';
+/** Both runtimes, for a `v1` release (Node.js) or a `v0.x` one (Python): see {@link INSTALL_TOOLKIT_RELEASE}. */
+const RUNTIME_VERSIONS = { python: '3.12', nodejs: '24' };
+
+/** Where the toolkit is cloned, and where `umccr-docs` goes for a `v1` release: a folder on CodeBuild's path. */
+const TOOLKIT_VARIABLES = { TOOLKIT_DIR: '/tmp/docs-toolkit', TOOLKIT_BIN: '/usr/local/bin' };
 
 const stageTitle = (stage: AppStage): string => stage.charAt(0).toUpperCase() + stage.slice(1);
 
@@ -222,7 +248,10 @@ export class DocsSitesPipeline extends Construct {
     });
   }
 
-  /** Check, strict build, verify and export, with the toolkit at the release's ref. No AWS access beyond artifacts. */
+  /**
+   * Check, strict build, verify and export, with the toolkit at the release's ref. No AWS access beyond artifacts. A
+   * `v1` release builds the site in its own Astro project, in `$TOOLKIT_DIR`, then moves it to `out/site`.
+   */
   private buildProject(): PipelineProject {
     return new PipelineProject(this, 'BuildProject', {
       description: 'docs.umccr.org: build one release of one site (read-only)',
@@ -230,10 +259,10 @@ export class DocsSitesPipeline extends Construct {
       timeout: Duration.minutes(30),
       buildSpec: BuildSpec.fromObject({
         version: '0.2',
-        env: { shell: 'bash', variables: { TOOLKIT_DIR: '/tmp/docs-toolkit' } },
+        env: { shell: 'bash', variables: TOOLKIT_VARIABLES },
         phases: {
           install: {
-            'runtime-versions': { python: PYTHON_VERSION },
+            'runtime-versions': RUNTIME_VERSIONS,
             commands: INSTALL_TOOLKIT,
           },
           build: {
@@ -276,10 +305,10 @@ export class DocsSitesPipeline extends Construct {
       timeout: Duration.minutes(30),
       buildSpec: BuildSpec.fromObject({
         version: '0.2',
-        env: { shell: 'bash', variables: { TOOLKIT_DIR: '/tmp/docs-toolkit' } },
+        env: { shell: 'bash', variables: TOOLKIT_VARIABLES },
         phases: {
           install: {
-            'runtime-versions': { python: PYTHON_VERSION },
+            'runtime-versions': RUNTIME_VERSIONS,
             commands: INSTALL_TOOLKIT,
           },
           build: {

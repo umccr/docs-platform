@@ -4,7 +4,7 @@ What happens between a push and a live page, and what the platform guarantees.
 
 ## From push to release
 
-Your repository holds only its Markdown and `mkdocs.yml`: no workflow, environment or secret.
+Your repository holds only its Markdown and `docs-site.yml`: no workflow, environment or secret.
 
 1. You push to your site's branch, usually `main`.
 2. An organisation-wide GitHub webhook sends the push to the platform's dispatcher. The dispatcher ignores pushes
@@ -22,11 +22,11 @@ no running system.
 
 Every release, in the site pipeline's build step:
 
-1. installs the platform toolkit and the documentation engine at the version the site registry pins for your site,
-   with hash-verified dependencies;
+1. installs the platform toolkit at the release the site registry names for your site, with its pinned
+   dependencies: a frozen pnpm lockfile from `v1.0.0`, hash-verified pip packages before it;
 2. `umccr-docs check`: the contract in [Authoring](authoring.md);
-3. `umccr-docs build`: preprocessing (Obsidian syntax, links leaving `docs_dir`) and a strict build, which fails on
-   broken links and other warnings;
+3. `umccr-docs build`: Obsidian syntax and links that leave the docs folder rewritten, then the build, which fails
+   on broken links and, from `v1.0.0`, on links to headings that are not there;
 4. `umccr-docs verify-site`: the built site has `index.html` and `404.html`, and contains no source maps, dotfiles,
    credential files, oversized files or text that looks like a credential;
 5. `umccr-docs export-kb`: the same pages as plain Markdown with metadata, for the chat (below).

@@ -16,6 +16,7 @@ import {
   validateDocsSites,
 } from '../infrastructure/sites';
 import { RESOLVE_LATEST_TOOLKIT } from '../infrastructure/toolchain/fetch-build';
+import { INSTALL_TOOLKIT_RELEASE } from '../infrastructure/toolchain/sites-pipeline';
 
 /** A site with only the required fields, and whatever a test sets. */
 const site = (overrides: Partial<DocsSite> = {}): DocsSite => ({
@@ -86,14 +87,25 @@ describe('registry', () => {
     expect(publishes('app/session/index.ts')).toBe(false);
   });
 
-  test('names DOCS_TOOLKIT_REF on the one line CI reads it from', () => {
+  test("names DOCS_TOOLKIT_REF, the default settings and the platform site's own on the lines CI reads", () => {
     const registry = fs.readFileSync(
       path.join(__dirname, '..', 'infrastructure', 'sites.ts'),
       'utf8'
     );
-    expect(registry.split('\n')).toContain(
-      `export const DOCS_TOOLKIT_REF = '${DOCS_TOOLKIT_REF}';`
+    const lines = registry.split('\n');
+    expect(lines).toContain(`export const DOCS_TOOLKIT_REF = '${DOCS_TOOLKIT_REF}';`);
+    expect(lines).toContain(`const DEFAULT_CONFIG_PATH = '${resolveDocsSite(site()).configPath}';`);
+    // The platform site's entry, as CI reads it: its settings and its toolkit, when it sets them, one per line.
+    const entry = registry.slice(
+      registry.indexOf('export const PLATFORM_SITE: DocsSite = {\n'),
+      registry.indexOf('\n};\n', registry.indexOf('export const PLATFORM_SITE'))
     );
+    const field = (name: string) => new RegExp(`^  ${name}: '([^']*)',$`, 'm').exec(entry)?.[1];
+    expect(field('configPath') ?? resolveDocsSite(site()).configPath).toBe(
+      registered('platform').configPath
+    );
+    expect(field('toolkitRef') ?? DOCS_TOOLKIT_REF).toBe(registered('platform').toolkitRef);
+    expect(entry).not.toMatch(/^\s+(configPath|toolkitRef):\s*$/m);
   });
 
   test('has CI look up the latest toolkit release as the fetch build does', () => {
@@ -113,6 +125,20 @@ describe('registry', () => {
     }
     expect(ci).toContain(`if [ "$ref" = ${LATEST_TOOLKIT_REF} ]; then`);
   });
+
+  test('has CI install the toolkit as the site pipeline does', () => {
+    const ci = fs
+      .readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8')
+      .split('\n')
+      .map((line) => line.trim());
+    // Every line of the pipeline's install, in the same order; CI adds only a comment for shellcheck.
+    const install = INSTALL_TOOLKIT_RELEASE.split('\n').map((line) => line.trim());
+    const start = ci.indexOf(install[0]);
+    expect(start).toBeGreaterThan(-1);
+    expect(
+      ci.slice(start, start + install.length + 1).filter((line) => !line.startsWith('#'))
+    ).toEqual(install);
+  });
 });
 
 describe('defaults', () => {
@@ -123,14 +149,19 @@ describe('defaults', () => {
       title: 'Example',
       description: '',
       branch: 'main',
-      configPath: 'mkdocs.yml',
-      docsPaths: ['docs/**', 'mkdocs.yml'],
+      configPath: 'docs-site.yml',
+      docsPaths: ['docs/**', 'docs-site.yml'],
       toolkitRef: 'latest',
       stages: [AppStage.BETA, AppStage.PROD],
     });
   });
 
-  test('look for the pages beside a configuration kept in a folder', () => {
+  test('look for the pages beside settings kept in a folder', () => {
+    expect(resolveDocsSite(site({ configPath: 'handbook/docs-site.yml' })).docsPaths).toEqual([
+      'handbook/docs/**',
+      'handbook/docs-site.yml',
+    ]);
+    // A site still on a v0.x toolkit, with its mkdocs.yml.
     expect(resolveDocsSite(site({ configPath: 'handbook/mkdocs.yml' })).docsPaths).toEqual([
       'handbook/docs/**',
       'handbook/mkdocs.yml',
@@ -218,6 +249,20 @@ describe('validation', () => {
   test('rejects an absolute config path', () => {
     expect(() => validateDocsSites([site({ configPath: '/mkdocs.yml' })])).toThrow(/config path/);
   });
+
+  test.each(['docs-site.yaml', 'site/settings.yml', 'mkdocs.yaml', 'docs-site.yml/'])(
+    'rejects settings the toolkit would not read, %p',
+    (configPath) => {
+      expect(() => validateDocsSites([site({ configPath })])).toThrow(/config path/);
+    }
+  );
+
+  test.each(['docs-site.yml', 'handbook/docs-site.yml', 'mkdocs.yml', 'handbook/mkdocs.yml'])(
+    'accepts the settings of either toolkit, %p',
+    (configPath) => {
+      expect(() => validateDocsSites([site({ configPath })])).not.toThrow();
+    }
+  );
 
   test("refuses 'self', which built docs-platform's own site with its commit's toolkit until ADR-0010", () => {
     expect(() =>

@@ -10,6 +10,38 @@ merged, and `## Unreleased` holds what has not.
 
 ## Unreleased
 
+The site pipeline can build a site with toolkit `v1.0.0`, on Astro and Starlight, which reads the site's settings from
+`docs-site.yml` ([ADR-0003](../design/adr/0003-build-engine.md)). Nothing changes for a site until it moves: each keeps
+building with `v0.3.3` from its `mkdocs.yml`. Sites move one at a time, pinned to the release candidate
+([Move a site to toolkit v1](runbook.md#move-a-site-to-toolkit-v1)).
+
+- The site pipeline installs a toolkit release that has a `pnpm-lock.yaml`, `v1.0.0` on, from that frozen lockfile
+  with the pnpm its `package.json` names, and puts `umccr-docs` on the path; an older release with pip, as before. Both
+  of its build projects run Node.js 24 and Python 3.12.
+- `docs-site.yml` is the registry's default `configPath`, and a site's settings file must be named `docs-site.yml` or
+  `mkdocs.yml`. The three sites name `mkdocs.yml` until each moves.
+- The content pages' Content Security Policy allows `'wasm-unsafe-eval'` in `script-src`, so search, Pagefind in a
+  site built with `v1`, can compile its WebAssembly. Pages still hold no script.
+- CI builds `/platform/` with the toolkit release and settings file its registry entry names, installed as the site
+  pipeline installs it.
+- [Authoring](authoring.md) and [Onboarding](onboarding.md) describe `docs-site.yml` and the Markdown of `v1`;
+  [Authoring for v0.3](https://github.com/umccr/docs-platform/blob/eb4d045/docs/site/authoring.md) stays on GitHub for
+  the sites not moved yet.
+
+## 2026-12-04
+
+Content pages run no inline script. With toolkit `v0.3.3`, the theme loads Material's scripts from files, so the
+content pages' Content Security Policy drops `'unsafe-inline'` from `script-src`: a script that got past the toolkit's
+checks into a page would not run. Toolkit `v0.3.2` published `.markdown`, `.mdown`, `.mkdn` and `.mkd` files as pages
+without checking them, and wrote `extra.scope` into a script; no site used either, and `v0.3.3` refuses both.
+
+- `script-src` is `'self'` on content pages, as it already was on the sign-in page. It deploys only after every site
+  is rebuilt with `v0.3.3` ([A CSP change that needs a toolkit release](runbook.md#a-csp-change-that-needs-a-toolkit-release)).
+- [Authoring](authoring.md#not-allowed) lists the newly refused page extensions and `extra.scope`.
+- A site pinned or rolled back to a release before `v0.3.3` would lose the theme's scripts, so none may be.
+
+## 2026-11-18
+
 Sites build with umccr/docs-toolkit's latest release unless the registry pins one
 ([ADR-0011](../design/adr/0011-latest-toolkit-release.md)), so a toolkit release reaches each site at its next push,
 with no pull request here. Nothing changes for site owners. Once pipeline 1's self-update is done, each site's next push
@@ -27,16 +59,6 @@ moves it from `v0.3.1` to the latest release, `v0.3.2` today.
 - [Authoring](authoring.md#obsidian-vaults) lists what `v0.3.2` added to Bases blocks: `this`, the note the block is in,
   and a view's own `filters`.
 
-Content pages run no inline script. With toolkit `v0.3.3`, the theme loads Material's scripts from files, so the
-content pages' Content Security Policy drops `'unsafe-inline'` from `script-src`: a script that got past the toolkit's
-checks into a page would not run. Toolkit `v0.3.2` published `.markdown`, `.mdown`, `.mkdn` and `.mkd` files as pages
-without checking them, and wrote `extra.scope` into a script; no site used either, and `v0.3.3` refuses both.
-
-- `script-src` is `'self'` on content pages, as it already was on the sign-in page. It deploys only after every site
-  is rebuilt with `v0.3.3` ([A CSP change that needs a toolkit release](runbook.md#a-csp-change-that-needs-a-toolkit-release)).
-- [Authoring](authoring.md#not-allowed) lists the newly refused page extensions and `extra.scope`.
-- A site pinned or rolled back to a release before `v0.3.3` would lose the theme's scripts, so none may be.
-
 ## 2026-11-12
 
 The toolkit and theme move to their own repository, [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit),
@@ -52,7 +74,7 @@ files there as it did here.
   ([runbook](runbook.md#a-merge-that-changes-platforms-own-registry-entry)).
 - CI installs the toolkit at `DOCS_TOOLKIT_REF` from umccr/docs-toolkit, as the site pipeline does. The repository
   keeps no virtualenv of its own: `/platform/` is previewed like any other site
-  ([onboarding](onboarding.md#2-add-the-configuration)), and the Makefile runs only the CDK app and the checks.
+  ([onboarding](onboarding.md#2-add-the-settings)), and the Makefile runs only the CDK app and the checks.
 - The checks all run through pre-commit, on each commit, in `make check` and in CI: actionlint and zizmor join
   detect-secrets as hooks, each pinned to a commit. The information-boundary script is gone. Credentials are still
   caught by detect-secrets, GitHub secret scanning and GitGuardian, and account IDs and resource names may now appear
