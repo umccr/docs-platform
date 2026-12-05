@@ -69,11 +69,11 @@ Sites are registered in [`infrastructure/sites.ts`](https://github.com/umccr/doc
 `sites/<slug>/` in the stage's content bucket. `/` redirects to `/platform/`, this repository's own site and
 catalogue, built from `docs/site/`.
 
-| Slug                       | Repository                       | Builds with                       |
-| -------------------------- | -------------------------------- | --------------------------------- |
-| `platform`                 | `umccr/docs-platform`            | `latest`, `DOCS_TOOLKIT_REF`      |
-| `management-knowledgebase` | `umccr/management-knowledgebase` | `latest`, `DOCS_TOOLKIT_REF`      |
-| `orcasonar`                | `umccr/orcasonar`                | `latest`, `DOCS_TOOLKIT_REF`      |
+| Slug                       | Repository                       | Builds with                                 |
+| -------------------------- | -------------------------------- | ------------------------------------------- |
+| `platform`                 | `umccr/docs-platform`            | `latest`, `DOCS_TOOLKIT_REF`                |
+| `management-knowledgebase` | `umccr/management-knowledgebase` | `latest`, `DOCS_TOOLKIT_REF`                |
+| `orcasonar`                | `umccr/orcasonar`                | `v1.0.0-rc.1`, from `docs-site.yml`, pinned |
 
 ## Publishing
 

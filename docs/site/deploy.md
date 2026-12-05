@@ -491,7 +491,7 @@ A release starts when a push to a registered site's branch changes one of its `d
 | ---------------------------- | --------------------------------------- | ----------------------------------- | ---------------------------- |
 | `/platform/`                 | `umccr/docs-platform` `main`            | `mkdocs.yml`, `docs/site/**`        | `latest`, `DOCS_TOOLKIT_REF` |
 | `/management-knowledgebase/` | `umccr/management-knowledgebase` `main` | `PlatformServices/**`, `mkdocs.yml` | `latest`, `DOCS_TOOLKIT_REF` |
-| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `mkdocs.yml`             | `latest`, `DOCS_TOOLKIT_REF` |
+| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `docs-site.yml`          | `v1.0.0-rc.1`, pinned        |
 
 `latest` is umccr/docs-toolkit's latest release when the site's release starts, and the run's `TOOLKIT_REF` names
 its tag. The webhook exists before this repository is merged, so the merge itself starts the first `/platform/`
