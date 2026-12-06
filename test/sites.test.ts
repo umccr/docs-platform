@@ -50,18 +50,19 @@ describe('registry', () => {
     });
   });
 
-  test('publishes OrcaSonar from its docs folder, and not on pushes that change only its code', () => {
+  test('publishes OrcaSonar from its docs folder with the v1 release candidate, and not on code-only pushes', () => {
     const orcasonar = registered('orcasonar');
     expect(orcasonar).toMatchObject({
       repo: 'umccr/orcasonar',
       branch: 'main',
-      configPath: 'mkdocs.yml',
-      toolkitRef: DOCS_TOOLKIT_REF,
+      configPath: 'docs-site.yml',
+      toolkitRef: 'v1.0.0-rc.1',
     });
 
     const publishes = (file: string) => touchesDocs([file], orcasonar.docsPaths);
     expect(publishes('docs/runbook.md')).toBe(true);
-    expect(publishes('mkdocs.yml')).toBe(true);
+    expect(publishes('docs-site.yml')).toBe(true);
+    expect(publishes('mkdocs.yml')).toBe(false);
     expect(publishes('README.md')).toBe(false);
     expect(publishes('app/schema/openapi.yaml')).toBe(false);
     expect(publishes('infrastructure/stage/stateless-stack.ts')).toBe(false);

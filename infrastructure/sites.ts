@@ -178,8 +178,8 @@ export const ORCASONAR_SITE: DocsSite = {
   repo: 'umccr/orcasonar',
   title: 'OrcaSonar',
   description: 'The service behind the chat panel: its design, API, deployment and operation.',
-  // Until it moves to toolkit v1.
-  configPath: 'mkdocs.yml',
+  // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
+  toolkitRef: 'v1.0.0-rc.1',
 };
 
 /**

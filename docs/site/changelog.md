@@ -23,6 +23,14 @@ it. Its pushes stop at Build, and the live site stays as it is, until umccr/orca
 
 ## 2026-12-05
 
+`/orcasonar/` moves to toolkit `v1.0.0-rc.1`, on Astro and Starlight. Its registry entry pins the release candidate
+and reads the site's settings from `docs-site.yml` in place of `mkdocs.yml`, so `docs/**` and `docs-site.yml` publish
+it. Its pushes stop at Build, and the live site stays as it is, until umccr/orcasonar's own pull request replaces
+`mkdocs.yml` with `docs-site.yml`; that merge publishes the site with the candidate
+([Move a site to toolkit v1](runbook.md#move-a-site-to-toolkit-v1)).
+
+## 2026-12-05
+
 The site pipeline can build a site with toolkit `v1.0.0`, on Astro and Starlight, which reads the site's settings from
 `docs-site.yml` ([ADR-0003](../design/adr/0003-build-engine.md)). Nothing changes for a site until it moves: each keeps
 building with `v0.3.3` from its `mkdocs.yml`. Sites move one at a time, pinned to the release candidate
