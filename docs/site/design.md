@@ -7,21 +7,21 @@ in [`infrastructure/`](https://github.com/umccr/docs-platform/tree/main/infrastr
 
 ## Decisions
 
-| | Decision | Record |
-| --- | --- | --- |
-| D1 | Readers: anyone who can sign in to the `data-portal-<stage>` Cognito pool. Its Google identity provider only admits UMCCR Workspace accounts. One site-wide policy. | [ADR-0005](../design/adr/0005-reader-policy.md) |
-| D2 | All docs infrastructure lives in this repository, in the OrcaBus service layout; Terraform for the shared Cognito pool and the certificate stays in `umccr/infrastructure`. | [ADR-0008](../design/adr/0008-infrastructure-in-docs-platform.md) |
-| D3 | Sign-in works like orcahouse-ui and orca-ui-v2 (Amplify v6, Google, public client). One small Lambda exchanges the ID token for an HttpOnly session cookie that a CloudFront Function checks. | [ADR-0002](../design/adr/0002-sign-in-and-sessions.md) |
-| D4 | The session key is a Secrets Manager secret whose value CloudFormation generates; the function receives it at deploy time. CloudFront KeyValueStore is not permitted in UMCCR's AWS accounts. | [ADR-0002](../design/adr/0002-sign-in-and-sessions.md) |
-| D5 | Publishing is dispatched: one organisation webhook, one dispatcher, one shared site pipeline. Two docs pipelines in total, however many sites join. | [ADR-0006](../design/adr/0006-dispatched-publishing.md) |
-| D6 | No approval before prod for site releases: documentation changes no data and no running system. A failure in dev stops the release. | [ADR-0006](../design/adr/0006-dispatched-publishing.md) |
-| D7 | docs.umccr.org runs in dev and prod only; the stg account has no docs stage (since 2026-10-21). | [ADR-0008](../design/adr/0008-infrastructure-in-docs-platform.md) |
-| D8 | One `docs-publisher` role per stage, narrowed per run to one site by a session policy. | [ADR-0006](../design/adr/0006-dispatched-publishing.md) |
-| D9 | Chat is OrcaSonar's: docs hosts the panel, calls OrcaSonar's API with the reader's Cognito ID token, and exports documents to its ingest bucket. | [ADR-0007](../design/adr/0007-chat-through-orcasonar.md) |
-| D10 | The pilot publishes the vault's `PlatformServices/` folder in full, with wikilinks resolved and Bases views rendered as tables. When a note name exists in several folders, links resolve by `prefer_folders`. | |
-| D11 | Repository names in the public site registry are acceptable. | |
-| D12 | The toolkit and theme are in their own public repository, `umccr/docs-toolkit`, released as git tags with immutable GitHub releases; the registry pins a release for every site, `/platform/` included. | [ADR-0010](../design/adr/0010-toolkit-repository.md) |
-| D13 | Sites build with Astro and Starlight from toolkit `v1.0.0`, keeping their look, with their settings in `docs-site.yml`, moving one at a time before Material for MkDocs's fixes end on 2027-05-05; until then with Material for MkDocs 9.7 on MkDocs 1.6. | [ADR-0003](../design/adr/0003-build-engine.md) |
+|     | Decision                                                                                                                                                                                                                                                  | Record                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| D1  | Readers: anyone who can sign in to the `data-portal-<stage>` Cognito pool. Its Google identity provider only admits UMCCR Workspace accounts. One site-wide policy.                                                                                       | [ADR-0005](../design/adr/0005-reader-policy.md)                   |
+| D2  | All docs infrastructure lives in this repository, in the OrcaBus service layout; Terraform for the shared Cognito pool and the certificate stays in `umccr/infrastructure`.                                                                               | [ADR-0008](../design/adr/0008-infrastructure-in-docs-platform.md) |
+| D3  | Sign-in works like orcahouse-ui and orca-ui-v2 (Amplify v6, Google, public client). One small Lambda exchanges the ID token for an HttpOnly session cookie that a CloudFront Function checks.                                                             | [ADR-0002](../design/adr/0002-sign-in-and-sessions.md)            |
+| D4  | The session key is a Secrets Manager secret whose value CloudFormation generates; the function receives it at deploy time. CloudFront KeyValueStore is not permitted in UMCCR's AWS accounts.                                                             | [ADR-0002](../design/adr/0002-sign-in-and-sessions.md)            |
+| D5  | Publishing is dispatched: one organisation webhook, one dispatcher, one shared site pipeline. Two docs pipelines in total, however many sites join.                                                                                                       | [ADR-0006](../design/adr/0006-dispatched-publishing.md)           |
+| D6  | No approval before prod for site releases: documentation changes no data and no running system. A failure in dev stops the release.                                                                                                                       | [ADR-0006](../design/adr/0006-dispatched-publishing.md)           |
+| D7  | docs.umccr.org runs in dev and prod only; the stg account has no docs stage (since 2026-10-21).                                                                                                                                                           | [ADR-0008](../design/adr/0008-infrastructure-in-docs-platform.md) |
+| D8  | One `docs-publisher` role per stage, narrowed per run to one site by a session policy.                                                                                                                                                                    | [ADR-0006](../design/adr/0006-dispatched-publishing.md)           |
+| D9  | Chat is OrcaSonar's: docs hosts the panel, calls OrcaSonar's API with the reader's Cognito ID token, and exports documents to its ingest bucket.                                                                                                          | [ADR-0007](../design/adr/0007-chat-through-orcasonar.md)          |
+| D10 | The pilot publishes the vault's `PlatformServices/` folder in full, with wikilinks resolved and Bases views rendered as tables. When a note name exists in several folders, links resolve by `prefer_folders`.                                            |                                                                   |
+| D11 | Repository names in the public site registry are acceptable.                                                                                                                                                                                              |                                                                   |
+| D12 | The toolkit and theme are in their own public repository, `umccr/docs-toolkit`, released as git tags with immutable GitHub releases; the registry pins a release for every site, `/platform/` included.                                                   | [ADR-0010](../design/adr/0010-toolkit-repository.md)              |
+| D13 | Sites build with Astro and Starlight from toolkit `v1.0.0`, keeping their look, with their settings in `docs-site.yml`, moving one at a time before Material for MkDocs's fixes end on 2027-05-05; until then with Material for MkDocs 9.7 on MkDocs 1.6. | [ADR-0003](../design/adr/0003-build-engine.md)                    |
 
 The [design records](../design/adr/README.md) give each decision's reasons, and the decisions they replaced.
 
@@ -71,7 +71,7 @@ catalogue, built from `docs/site/`.
 
 | Slug                       | Repository                       | Builds with                                 |
 | -------------------------- | -------------------------------- | ------------------------------------------- |
-| `platform`                 | `umccr/docs-platform`            | `latest`, `DOCS_TOOLKIT_REF`                |
+| `platform`                 | `umccr/docs-platform`            | `v1.0.0-rc.1`, from `docs-site.yml`, pinned |
 | `management-knowledgebase` | `umccr/management-knowledgebase` | `latest`, `DOCS_TOOLKIT_REF`                |
 | `orcasonar`                | `umccr/orcasonar`                | `v1.0.0-rc.1`, from `docs-site.yml`, pinned |
 
@@ -219,19 +219,19 @@ In prod, set `DOCS_CANONICAL_HOST` to `docs.umccr.org` in `config.ts` once the `
 
 ## Risks
 
-| Risk | Mitigation |
-| --- | --- |
-| Material for MkDocs gets only critical fixes, until 2027-05-05 | MkDocs 1.6 pinned until the sites move to toolkit `v1.0.0`, on Astro and Starlight, before that date (ADR-0003) |
-| Starlight is still 0.x, and a minor release can change what the theme's overrides rely on | docs-toolkit's lockfile pins it, and each upgrade is a toolkit release tried on one site first (ADR-0003) |
-| The session code at the edge is custom | small, and covered by tests that execute the generated function and check a Lambda-minted cookie end to end |
-| The session key is part of the edge function's code | readable only inside the stage account, by principals that can generally read the bucket anyway; one config change rotates it (ADR-0002) |
-| Amplify tokens are readable by any script on the origin | no project scripts; the theme's scripts only, all from files; a CSP that runs no inline script |
-| Mermaid draws a diagram from a page's text in the reader's browser, after the build's checks | Mermaid's strict security mode sanitises labels; the theme shows no diagram whose drawing holds script, an event handler or a script URL; the theme's own copy of Mermaid, pinned and loaded only on a page with a diagram |
-| The function URL for the webhook is public | signature checked before anything is parsed; unregistered pushes stop at a lookup; the slug comes from the registry. Kept for now (2026-10-15); [ADR-0009](../design/adr/0009-dispatch-from-github-actions.md) proposes removing it |
-| A push event lists too few files (capped or force pushes) | the dispatcher publishes when it cannot tell, rather than miss a release |
-| Releases finish out of order | each publish compares its release number with the live marker |
-| A vault uses Obsidian features beyond the subset | the build names the note and line and stops |
-| A site needs a narrower audience | not onboarded until per-site groups exist (ADR-0005); the chat would quote it too |
+| Risk                                                                                         | Mitigation                                                                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Material for MkDocs gets only critical fixes, until 2027-05-05                               | MkDocs 1.6 pinned until the sites move to toolkit `v1.0.0`, on Astro and Starlight, before that date (ADR-0003)                                                                                                                     |
+| Starlight is still 0.x, and a minor release can change what the theme's overrides rely on    | docs-toolkit's lockfile pins it, and each upgrade is a toolkit release tried on one site first (ADR-0003)                                                                                                                           |
+| The session code at the edge is custom                                                       | small, and covered by tests that execute the generated function and check a Lambda-minted cookie end to end                                                                                                                         |
+| The session key is part of the edge function's code                                          | readable only inside the stage account, by principals that can generally read the bucket anyway; one config change rotates it (ADR-0002)                                                                                            |
+| Amplify tokens are readable by any script on the origin                                      | no project scripts; the theme's scripts only, all from files; a CSP that runs no inline script                                                                                                                                      |
+| Mermaid draws a diagram from a page's text in the reader's browser, after the build's checks | Mermaid's strict security mode sanitises labels; the theme shows no diagram whose drawing holds script, an event handler or a script URL; the theme's own copy of Mermaid, pinned and loaded only on a page with a diagram          |
+| The function URL for the webhook is public                                                   | signature checked before anything is parsed; unregistered pushes stop at a lookup; the slug comes from the registry. Kept for now (2026-10-15); [ADR-0009](../design/adr/0009-dispatch-from-github-actions.md) proposes removing it |
+| A push event lists too few files (capped or force pushes)                                    | the dispatcher publishes when it cannot tell, rather than miss a release                                                                                                                                                            |
+| Releases finish out of order                                                                 | each publish compares its release number with the live marker                                                                                                                                                                       |
+| A vault uses Obsidian features beyond the subset                                             | the build names the note and line and stops                                                                                                                                                                                         |
+| A site needs a narrower audience                                                             | not onboarded until per-site groups exist (ADR-0005); the chat would quote it too                                                                                                                                                   |
 
 ## History
 

@@ -47,7 +47,7 @@ docs-platform/
 │   ├── design/                # design pages exported from the design documents, and the design records (adr/)
 │   ├── plans/                 # the proposal and the implementation plan
 │   └── issues/                # write-ups of problems found and how they were resolved
-├── mkdocs.yml                 # this site's configuration
+├── docs-site.yml              # this site's settings
 └── Makefile                   # every command below
 ```
 

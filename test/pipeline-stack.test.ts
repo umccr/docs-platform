@@ -223,7 +223,7 @@ describe('trigger paths', () => {
   });
 
   test.each([
-    'mkdocs.yml',
+    'docs-site.yml',
     'docs/site/index.md',
     'docs/site/deploy.md',
     'docs/design/adr/0008-infrastructure-in-docs-platform.md',

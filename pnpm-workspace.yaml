@@ -25,5 +25,8 @@ auditConfig:
 # (GHSA-3g3m-2fjr-6pw4, a cancelled walk that keeps reading), under jest. The dispatcher asks for minimatch 11 itself.
 # Remove an entry once nothing asks for an older version.
 overrides:
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  fast-xml-parser@<=5.12.0: ^5.12.1
+  glob@<=14.0.5: ^14.0.6
   minimatch@<11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8

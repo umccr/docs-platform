@@ -7,7 +7,7 @@ repos:
     hooks:
       - id: check-added-large-files
       - id: check-yaml
-        args: ['--unsafe'] # mkdocs.yml may hold tags the contract then rejects with a clearer message
+        args: ['--unsafe'] # a site's settings may hold tags the toolkit then rejects with a clearer message
       # Design pages exported from the design documents stay byte for byte as exported.
       - id: end-of-file-fixer
         exclude: ^docs/design/(?!adr/)

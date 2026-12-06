@@ -15,7 +15,7 @@
       "node_modules",
       "test",
       "docs",
-      "mkdocs.yml",
+      "docs-site.yml",
       "site",
       ".umccr-docs"
     ]
