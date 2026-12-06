@@ -30,7 +30,7 @@ which indexes the documents each publish exports.
 | participating repositories | their Markdown and `docs-site.yml` (`mkdocs.yml` on a `v0.3` release) |
 
 See [ADR-0008](docs/design/adr/0008-infrastructure-in-docs-platform.md) for why the infrastructure lives here. The
-`/platform/` site is built from [docs/site/](docs/site/index.md) with the root `mkdocs.yml`: the catalogue, the pages
+`/platform/` site is built from [docs/site/](docs/site/index.md) with the root `docs-site.yml`: the catalogue, the pages
 for readers and site owners, and the platform's own project pages: the [project](docs/site/project.md), the
 [tech stack](docs/site/tech.md), the [design](docs/site/design.md), [deploying](docs/site/deploy.md), the
 [runbook](docs/site/runbook.md) and the [changelog](docs/site/changelog.md). The design records, plans and issue
@@ -41,7 +41,7 @@ write-ups elsewhere in [docs/](docs/README.md) are read here and never published
 | Pipeline | Starts on | Does |
 | --- | --- | --- |
 | `UMCCR-DocsInfrastructure` | a push to `main` that changes the CDK app: `bin/`, `infrastructure/`, `app/`, `cdk.json`, `package.json`, `pnpm-lock.yaml` or `tsconfig.json`, except Markdown | deploys `UMCCR-DocsHostingStack` to beta and, after approval, prod; its self-update deploys the dispatcher and the site pipeline |
-| `UMCCR-DocsSitesPipeline` | the dispatcher, once per release of a site; for `/platform/`, a push that changes `mkdocs.yml` or `docs/site/` | builds the site with its `toolkitRef`, then publishes it to dev and prod with no approval, one release at a time |
+| `UMCCR-DocsSitesPipeline` | the dispatcher, once per release of a site; for `/platform/`, a push that changes `docs-site.yml` or `docs/site/` | builds the site with its `toolkitRef`, then publishes it to dev and prod with no approval, one release at a time |
 
 ## Layout
 
@@ -65,7 +65,7 @@ docs/
   design/           design pages and the design records (adr/), read on GitHub
   plans/            the proposal and the implementation plan
   issues/           write-ups of problems found and how they were resolved
-mkdocs.yml          the /platform/ site's configuration
+docs-site.yml       the /platform/ site's settings
 ```
 
 ## Development

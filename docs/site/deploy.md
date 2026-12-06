@@ -489,7 +489,7 @@ A release starts when a push to a registered site's branch changes one of its `d
 
 | Site                         | Repository and branch                   | Paths that publish it               | Builds with                  |
 | ---------------------------- | --------------------------------------- | ----------------------------------- | ---------------------------- |
-| `/platform/`                 | `umccr/docs-platform` `main`            | `mkdocs.yml`, `docs/site/**`        | `latest`, `DOCS_TOOLKIT_REF` |
+| `/platform/`                 | `umccr/docs-platform` `main`            | `docs-site.yml`, `docs/site/**`     | `v1.0.0-rc.1`, pinned        |
 | `/management-knowledgebase/` | `umccr/management-knowledgebase` `main` | `PlatformServices/**`, `mkdocs.yml` | `latest`, `DOCS_TOOLKIT_REF` |
 | `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `mkdocs.yml`             | `latest`, `DOCS_TOOLKIT_REF` |
 

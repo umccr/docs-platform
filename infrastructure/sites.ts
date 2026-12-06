@@ -156,9 +156,9 @@ export const PLATFORM_SITE: DocsSite = {
   title: 'UMCCR docs platform',
   description:
     'Catalogue of UMCCR documentation, how to publish yours, and how the platform is built and run.',
-  // Until it moves to toolkit v1 (docs-toolkit's docs/astro-starlight.md).
-  configPath: 'mkdocs.yml',
-  docsPaths: ['mkdocs.yml', 'docs/site/**'],
+  // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
+  toolkitRef: 'v1.0.0-rc.1',
+  docsPaths: ['docs-site.yml', 'docs/site/**'],
 };
 
 /** Platform Services management knowledge base, an Obsidian vault in `PlatformServices/` rather than `docs/`. */

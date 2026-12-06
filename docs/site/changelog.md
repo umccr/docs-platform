@@ -8,7 +8,20 @@ below. They are released in [umccr/docs-toolkit](https://github.com/umccr/docs-t
 [changelog](https://github.com/umccr/docs-toolkit/blob/main/CHANGELOG.md); entries here are under the date they
 merged, and `## Unreleased` holds what has not.
 
-## Unreleased
+## 2026-12-06
+
+`/platform/` builds with toolkit `v1.0.0-rc.1`, on Astro and Starlight, from `docs-site.yml` in place of `mkdocs.yml`:
+the same pages at the same URLs, in the same look, with search's sections of a page and ⌘I for the chat panel. The
+merge's own `/platform/` release stops at Build, and is started again by hand once pipeline 1's self-update is done
+([runbook](runbook.md#a-merge-that-changes-platforms-own-registry-entry)).
+
+`/orcasonar/` moves to toolkit `v1.0.0-rc.1`, on Astro and Starlight. Its registry entry pins the release candidate
+and reads the site's settings from `docs-site.yml` in place of `mkdocs.yml`, so `docs/**` and `docs-site.yml` publish
+it. Its pushes stop at Build, and the live site stays as it is, until umccr/orcasonar's own pull request replaces
+`mkdocs.yml` with `docs-site.yml`; that merge publishes the site with the candidate
+([Move a site to toolkit v1](runbook.md#move-a-site-to-toolkit-v1)).
+
+## 2026-12-05
 
 The site pipeline can build a site with toolkit `v1.0.0`, on Astro and Starlight, which reads the site's settings from
 `docs-site.yml` ([ADR-0003](../design/adr/0003-build-engine.md)). Nothing changes for a site until it moves: each keeps
@@ -104,7 +117,7 @@ pages with a link labelled with code change.
 
 A new look for every site's pages, and diagrams: tag the commit that merges it to `main`. The registry moves every site
 but `/platform/` to it, which has built this way since the change merged (#12). It is a minor release because every
-site changes: the banner goes, the edit link becomes a GitHub link, and ```` ```mermaid ```` blocks become diagrams. A
+site changes: the banner goes, the edit link becomes a GitHub link, and ` ```mermaid ` blocks become diagrams. A
 site that sets `extra.classification` can remove it, as nothing shows it any more; no other site needs a change.
 
 - Under each page's title, a GitHub icon opens the page's file in its repository, in place of the "Edit this page"
@@ -117,7 +130,7 @@ site that sets `extra.classification` can remove it, as nothing shows it any mor
 - "On this page" marks the section a reader's link went to. It used to mark the section before: the theme starts the
   page right under the header, and Material decides where the reader is from a gap above the page that the theme
   had taken away. Nothing on the page moves.
-- Mermaid diagrams. A ```` ```mermaid ```` block is drawn as a diagram, by Material with the theme's own copy of
+- Mermaid diagrams. A ` ```mermaid ` block is drawn as a diagram, by Material with the theme's own copy of
   Mermaid `11.17.2`: the pages' Content Security Policy blocks the copy Material would load from unpkg.com, and pages
   without a diagram never load it. Mermaid runs in its strict security mode, and the theme shows no diagram whose
   drawing holds script, an event handler or a script URL. A diagram fits the page, and a click on one that had to
@@ -140,7 +153,7 @@ the [runbook](runbook.md#start-a-release-by-hand) now says so.
 
 - Bare URLs and email addresses in Markdown are links, as GitHub and Obsidian show them. A vault note's
   `- GitHub: https://github.com/...` line used to publish as plain text.
-- A vault's ```` ```tasks ```` blocks, queries for the Obsidian Tasks plugin, become lists of the matching tasks when
+- A vault's ` ```tasks ` blocks, queries for the Obsidian Tasks plugin, become lists of the matching tasks when
   the site is built: in the plugin's order and groups, each task with its dates and a link to the note and heading it
   is under. On `/management-knowledgebase/`, that is the front page's open, unassigned and stale actions and each
   person's own. A query outside the supported subset ([authoring](authoring.md#obsidian-vaults)) fails the build with
