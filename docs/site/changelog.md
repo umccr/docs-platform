@@ -10,6 +10,12 @@ merged, and `## Unreleased` holds what has not.
 
 ## Unreleased
 
+`/management-knowledgebase/` moves to toolkit `v1.0.0-rc.3`, the last of the three sites. Its registry entry pins the
+release candidate and reads the vault's settings from `docs-site.yml` in place of `mkdocs.yml`, so
+`PlatformServices/**` and `docs-site.yml` publish it. Its pushes stop at Build, and the live site stays as it is, until
+umccr/management-knowledgebase's own pull request replaces `mkdocs.yml` with `docs-site.yml`; that merge publishes the
+site with the candidate ([Move a site to toolkit v1](runbook.md#move-a-site-to-toolkit-v1)).
+
 `/orcasonar/` and `/platform/` are pinned to toolkit `v1.0.0-rc.3` in place of `v1.0.0-rc.1`. With `rc.1`, each
 site's first release built and then stopped at PublishBeta before uploading anything: `publish` counted every file for
 its mass-delete guard, and a move replaces all of Material's assets, so it would have deleted 50 of `/orcasonar/`'s 59
