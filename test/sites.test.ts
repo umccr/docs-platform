@@ -12,6 +12,7 @@ import {
   getDocsSites,
   LATEST_TOOLKIT_REF,
   MAX_SLUG_LENGTH,
+  REFUSED_TOOLKIT_TAGS,
   resolveDocsSite,
   validateDocsSites,
 } from '../infrastructure/sites';
@@ -56,7 +57,7 @@ describe('registry', () => {
       repo: 'umccr/orcasonar',
       branch: 'main',
       configPath: 'docs-site.yml',
-      toolkitRef: 'v1.0.0-rc.1',
+      toolkitRef: 'v1.0.0-rc.3',
     });
 
     const publishes = (file: string) => touchesDocs([file], orcasonar.docsPaths);
@@ -73,7 +74,7 @@ describe('registry', () => {
     expect(platform).toMatchObject({
       repo: 'umccr/docs-platform',
       configPath: 'docs-site.yml',
-      toolkitRef: 'v1.0.0-rc.1',
+      toolkitRef: 'v1.0.0-rc.3',
     });
 
     // Its pages and settings publish it; the rest of docs/, the repository's tools and the CDK app never do.
@@ -284,6 +285,13 @@ describe('validation', () => {
       expect(() => validateDocsSites([site({ toolkitRef })])).not.toThrow();
     }
   );
+
+  test("refuses a toolkit tag with no release, such as v1.0.0-rc.2 on v1.0.0-rc.1's commit", () => {
+    expect(REFUSED_TOOLKIT_TAGS).toContain('v1.0.0-rc.2');
+    for (const toolkitRef of REFUSED_TOOLKIT_TAGS) {
+      expect(() => validateDocsSites([site({ toolkitRef })])).toThrow(/release workflow refused/);
+    }
+  });
 
   test('rejects a site that publishes nowhere', () => {
     expect(() => validateDocsSites([site({ stages: [] })])).toThrow(/any stage/);

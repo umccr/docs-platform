@@ -87,7 +87,7 @@ Both pipelines run in the toolchain account: `UMCCR-DocsInfrastructure` deploys 
 
 Today `UMCCR-DocsHostingStack` runs in dev and prod, deployed by pipeline 1, and `/platform/`, the knowledgebase and
 `/orcasonar/` (the `docs/` folder of OrcaSonar's repository) publish to both through the site pipeline. `/orcasonar/`
-and `/platform/` build with toolkit v1's release candidate, `v1.0.0-rc.1`, from `docs-site.yml`; the knowledgebase
+and `/platform/` build with toolkit v1's release candidate, `v1.0.0-rc.3`, from `docs-site.yml`; the knowledgebase
 with umccr/docs-toolkit's latest release. The chat panel answers in dev, where OrcaSonar runs. OrcaSonar's own
 prod deploy is tracked in its repository.
 
