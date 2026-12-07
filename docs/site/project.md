@@ -86,9 +86,8 @@ Both pipelines run in the toolchain account: `UMCCR-DocsInfrastructure` deploys 
 | 2026-11-18 | Sites build with umccr/docs-toolkit's latest release, looked up when each release starts, unless the registry pins one ([ADR-0011](../design/adr/0011-latest-toolkit-release.md)): a toolkit release no longer needs a pull request here.                                                                     |
 
 Today `UMCCR-DocsHostingStack` runs in dev and prod, deployed by pipeline 1, and `/platform/`, the knowledgebase and
-`/orcasonar/` (the `docs/` folder of OrcaSonar's repository) publish to both through the site pipeline. `/orcasonar/`
-and `/platform/` build with toolkit v1's release candidate, `v1.0.0-rc.3`, from `docs-site.yml`; the knowledgebase
-with umccr/docs-toolkit's latest release. The chat panel answers in dev, where OrcaSonar runs. OrcaSonar's own
+`/orcasonar/` (the `docs/` folder of OrcaSonar's repository) publish to both through the site pipeline. All three
+build with toolkit v1's release candidate, `v1.0.0-rc.3`, from `docs-site.yml`, until `v1.0.0` is released. The chat panel answers in dev, where OrcaSonar runs. OrcaSonar's own
 prod deploy is tracked in its repository.
 
 ## Open items

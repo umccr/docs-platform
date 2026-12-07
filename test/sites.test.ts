@@ -47,7 +47,9 @@ describe('registry', () => {
     expect(registered('management-knowledgebase')).toMatchObject({
       repo: 'umccr/management-knowledgebase',
       branch: 'main',
-      docsPaths: ['PlatformServices/**', 'mkdocs.yml'],
+      configPath: 'docs-site.yml',
+      docsPaths: ['PlatformServices/**', 'docs-site.yml'],
+      toolkitRef: 'v1.0.0-rc.3',
     });
   });
 

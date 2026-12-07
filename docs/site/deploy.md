@@ -487,11 +487,11 @@ under **Settings → GitHub Apps → AWS Connector for GitHub → Configure**:
 A release starts when a push to a registered site's branch changes one of its `docsPaths`
 (`infrastructure/sites.ts`):
 
-| Site                         | Repository and branch                   | Paths that publish it               | Builds with                  |
-| ---------------------------- | --------------------------------------- | ----------------------------------- | ---------------------------- |
-| `/platform/`                 | `umccr/docs-platform` `main`            | `docs-site.yml`, `docs/site/**`     | `v1.0.0-rc.3`, pinned        |
-| `/management-knowledgebase/` | `umccr/management-knowledgebase` `main` | `PlatformServices/**`, `mkdocs.yml` | `latest`, `DOCS_TOOLKIT_REF` |
-| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `docs-site.yml`          | `v1.0.0-rc.3`, pinned        |
+| Site                         | Repository and branch                   | Paths that publish it                  | Builds with           |
+| ---------------------------- | --------------------------------------- | -------------------------------------- | --------------------- |
+| `/platform/`                 | `umccr/docs-platform` `main`            | `docs-site.yml`, `docs/site/**`        | `v1.0.0-rc.3`, pinned |
+| `/management-knowledgebase/` | `umccr/management-knowledgebase` `main` | `PlatformServices/**`, `docs-site.yml` | `v1.0.0-rc.3`, pinned |
+| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `docs-site.yml`             | `v1.0.0-rc.3`, pinned |
 
 `latest` is umccr/docs-toolkit's latest release when the site's release starts, and the run's `TOOLKIT_REF` names
 its tag. The webhook exists before this repository is merged, so the merge itself starts the first `/platform/`
@@ -705,7 +705,7 @@ The knowledgebase, from its committed notes only:
 
 ```sh
 cd management-knowledgebase
-CONFIG=mkdocs.yml   # docs-site.yml once the knowledgebase builds with toolkit v1
+CONFIG=docs-site.yml
 SRC=$(mktemp -d)
 git archive HEAD PlatformServices "$CONFIG" | tar -x -C "$SRC"   # committed notes only
 export UMCCR_DOCS_SOURCE_REPO=umccr/management-knowledgebase UMCCR_DOCS_COMMIT=$(git rev-parse HEAD)

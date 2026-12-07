@@ -173,9 +173,9 @@ export const MANAGEMENT_KNOWLEDGEBASE_SITE: DocsSite = {
   repo: 'umccr/management-knowledgebase',
   title: 'Management knowledgebase',
   description: 'Platform Services projects, decisions, priorities and working conventions.',
-  // Until it moves to toolkit v1.
-  configPath: 'mkdocs.yml',
-  docsPaths: ['PlatformServices/**', 'mkdocs.yml'],
+  // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
+  toolkitRef: 'v1.0.0-rc.3',
+  docsPaths: ['PlatformServices/**', 'docs-site.yml'],
 };
 
 /** OrcaSonar's own pages, its `docs/` folder beside the code: a code-only push publishes nothing. */
