@@ -442,7 +442,7 @@ release candidate: `/orcasonar/`, then `/platform/`, then `/management-knowledge
 requests, merged in this order:
 
 1. **Its registry entry, here.** In `infrastructure/sites.ts`, set the entry's `toolkitRef` to the release candidate,
-   such as `'v1.0.0-rc.1'`, and remove its `configPath: 'mkdocs.yml'`, so it takes the default, `docs-site.yml`. Where
+   such as `'v1.0.0-rc.3'`, and remove its `configPath: 'mkdocs.yml'`, so it takes the default, `docs-site.yml`. Where
    the entry lists `docsPaths`, replace `mkdocs.yml` there with `docs-site.yml`. Change what `test/sites.test.ts`
    expects of the site to match, and add a changelog entry. Merge, and wait for pipeline 1's self-update
    ([Pin a site to a release](#pin-a-site-to-a-release)); then approve prod, which changes nothing there. From then on
@@ -478,8 +478,10 @@ is the oldest release a site may go back to
   pinned to its release candidates first. From then on, a breaking change takes a new major version, and it reaches
   every site that follows `latest` like any other release.
 - A registry `toolkitRef` is `latest`, or a release tag or a full commit SHA of umccr/docs-toolkit; never a branch.
-  The registry refuses anything else. A run's `TOOLKIT_REF` is always a tag or a commit: the fetch build resolves
-  `latest`, and the site pipeline refuses a run started with anything else.
+  The registry refuses anything else, and the tags docs-toolkit's release workflow refused (`REFUSED_TOOLKIT_TAGS`,
+  now `v1.0.0-rc.2`): they have no release, and hold another version's toolkit. A run's `TOOLKIT_REF` is always a tag
+  or a commit: the fetch build resolves `latest`, and the site pipeline refuses a run started with anything else. Never
+  start a run by hand with a refused tag.
 - This repository's tags, `v0.1.0` to `v0.3.1`, are the toolkit releases from before it moved
   ([ADR-0010](../design/adr/0010-toolkit-repository.md)), and stay as they were.
 

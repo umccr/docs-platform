@@ -133,6 +133,12 @@ const REF_PATTERN = /^(?!\/)(?!.*\.\.)(?!.*\/$)[A-Za-z0-9._/-]+$/;
  */
 const TOOLKIT_REF_PATTERN = /^(?:latest|v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?|[0-9a-f]{40})$/;
 
+/**
+ * umccr/docs-toolkit tags that its release workflow refused. Tags are never moved, so each stays without a release,
+ * on a commit whose toolkit is another version: no site may pin one. `v1.0.0-rc.2` is on `v1.0.0-rc.1`'s commit.
+ */
+export const REFUSED_TOOLKIT_TAGS: readonly string[] = ['v1.0.0-rc.2'];
+
 /** Relative paths and globs: no leading slash, no `..` segment. */
 const PATH_PATTERN = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[^\s]+$/;
 
@@ -157,7 +163,7 @@ export const PLATFORM_SITE: DocsSite = {
   description:
     'Catalogue of UMCCR documentation, how to publish yours, and how the platform is built and run.',
   // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
-  toolkitRef: 'v1.0.0-rc.1',
+  toolkitRef: 'v1.0.0-rc.3',
   docsPaths: ['docs-site.yml', 'docs/site/**'],
 };
 
@@ -179,7 +185,7 @@ export const ORCASONAR_SITE: DocsSite = {
   title: 'OrcaSonar',
   description: 'The service behind the chat panel: its design, API, deployment and operation.',
   // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
-  toolkitRef: 'v1.0.0-rc.1',
+  toolkitRef: 'v1.0.0-rc.3',
 };
 
 /**
@@ -256,6 +262,12 @@ export const validateDocsSites = (sites: DocsSite[]): void => {
       throw new Error(
         `Docs site '${site.slug}' has toolkit ref '${site.toolkitRef}'; use ${LATEST_TOOLKIT_REF}, a release ` +
           'tag such as v1.2.0 or a full commit SHA, never a branch'
+      );
+    }
+    if (REFUSED_TOOLKIT_TAGS.includes(site.toolkitRef)) {
+      throw new Error(
+        `Docs site '${site.slug}' has toolkit ref '${site.toolkitRef}', a tag umccr/docs-toolkit's release ` +
+          'workflow refused: it has no release. Pin a released tag'
       );
     }
 

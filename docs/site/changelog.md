@@ -8,20 +8,24 @@ below. They are released in [umccr/docs-toolkit](https://github.com/umccr/docs-t
 [changelog](https://github.com/umccr/docs-toolkit/blob/main/CHANGELOG.md); entries here are under the date they
 merged, and `## Unreleased` holds what has not.
 
+## Unreleased
+
+`/orcasonar/` and `/platform/` are pinned to toolkit `v1.0.0-rc.3` in place of `v1.0.0-rc.1`. With `rc.1`, each
+site's first release built and then stopped at PublishBeta before uploading anything: `publish` counted every file for
+its mass-delete guard, and a move replaces all of Material's assets, so it would have deleted 50 of `/orcasonar/`'s 59
+files and 50 of `/platform/`'s 62, though none of their pages. `rc.3` counts pages
+([umccr/docs-toolkit's changelog](https://github.com/umccr/docs-toolkit/blob/main/CHANGELOG.md)). Both sites stay as
+they were, on `v0.3.3`, until a release of each is started by hand with `rc.3`. The changelog no longer lists the
+`/orcasonar/` entry twice.
+
+The registry refuses `v1.0.0-rc.2` as a `toolkitRef`: that tag went on `rc.1`'s commit, and has no release.
+
 ## 2026-12-06
 
 `/platform/` builds with toolkit `v1.0.0-rc.1`, on Astro and Starlight, from `docs-site.yml` in place of `mkdocs.yml`:
 the same pages at the same URLs, in the same look, with search's sections of a page and ⌘I for the chat panel. The
 merge's own `/platform/` release stops at Build, and is started again by hand once pipeline 1's self-update is done
 ([runbook](runbook.md#a-merge-that-changes-platforms-own-registry-entry)).
-
-`/orcasonar/` moves to toolkit `v1.0.0-rc.1`, on Astro and Starlight. Its registry entry pins the release candidate
-and reads the site's settings from `docs-site.yml` in place of `mkdocs.yml`, so `docs/**` and `docs-site.yml` publish
-it. Its pushes stop at Build, and the live site stays as it is, until umccr/orcasonar's own pull request replaces
-`mkdocs.yml` with `docs-site.yml`; that merge publishes the site with the candidate
-([Move a site to toolkit v1](runbook.md#move-a-site-to-toolkit-v1)).
-
-## 2026-12-05
 
 `/orcasonar/` moves to toolkit `v1.0.0-rc.1`, on Astro and Starlight. Its registry entry pins the release candidate
 and reads the site's settings from `docs-site.yml` in place of `mkdocs.yml`, so `docs/**` and `docs-site.yml` publish

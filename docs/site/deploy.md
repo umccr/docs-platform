@@ -489,9 +489,9 @@ A release starts when a push to a registered site's branch changes one of its `d
 
 | Site                         | Repository and branch                   | Paths that publish it               | Builds with                  |
 | ---------------------------- | --------------------------------------- | ----------------------------------- | ---------------------------- |
-| `/platform/`                 | `umccr/docs-platform` `main`            | `docs-site.yml`, `docs/site/**`     | `v1.0.0-rc.1`, pinned        |
+| `/platform/`                 | `umccr/docs-platform` `main`            | `docs-site.yml`, `docs/site/**`     | `v1.0.0-rc.3`, pinned        |
 | `/management-knowledgebase/` | `umccr/management-knowledgebase` `main` | `PlatformServices/**`, `mkdocs.yml` | `latest`, `DOCS_TOOLKIT_REF` |
-| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `docs-site.yml`          | `v1.0.0-rc.1`, pinned        |
+| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `docs-site.yml`          | `v1.0.0-rc.3`, pinned        |
 
 `latest` is umccr/docs-toolkit's latest release when the site's release starts, and the run's `TOOLKIT_REF` names
 its tag. The webhook exists before this repository is merged, so the merge itself starts the first `/platform/`
@@ -683,7 +683,7 @@ cd docs-platform
 aws sso login --profile dev && export AWS_PROFILE=dev AWS_REGION=ap-southeast-2
 export UMCCR_DOCS_SOURCE_REPO=umccr/docs-platform UMCCR_DOCS_COMMIT=$(git rev-parse HEAD)
 DOCS_BUCKET=$(aws ssm get-parameter --name /docs/content-bucket-name --query Parameter.Value --output text)
-CONFIG=mkdocs.yml   # docs-site.yml once /platform/ builds with toolkit v1
+CONFIG=docs-site.yml
 
 umccr-docs check --config "$CONFIG"
 umccr-docs build --config "$CONFIG" --site-dir /tmp/platform-site
