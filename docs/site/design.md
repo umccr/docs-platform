@@ -71,9 +71,9 @@ catalogue, built from `docs/site/`.
 
 | Slug                       | Repository                       | Builds with                                 |
 | -------------------------- | -------------------------------- | ------------------------------------------- |
-| `platform`                 | `umccr/docs-platform`            | `v1.0.0-rc.3`, from `docs-site.yml`, pinned |
-| `management-knowledgebase` | `umccr/management-knowledgebase` | `v1.0.0-rc.3`, from `docs-site.yml`, pinned |
-| `orcasonar`                | `umccr/orcasonar`                | `v1.0.0-rc.3`, from `docs-site.yml`, pinned |
+| `platform`                 | `umccr/docs-platform`            | `latest`, from `docs-site.yml`              |
+| `management-knowledgebase` | `umccr/management-knowledgebase` | `latest`, from `docs-site.yml`              |
+| `orcasonar`                | `umccr/orcasonar`                | `latest`, from `docs-site.yml`              |
 
 ## Publishing
 

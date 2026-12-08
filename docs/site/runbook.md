@@ -75,8 +75,6 @@ differs from the templates' layout:
 - **Docs paths**: globs relative to the repository root. Set them when the pages are not in `docs/`, as for an
   Obsidian vault, and keep them tight in code repositories, so code-only pushes don't rebuild the site.
 - **Registry visibility**: this repository is public, so the repository name becomes public too.
-- **Until `v1.0.0` is released**, `latest` is a `v0.3` release, which reads `mkdocs.yml` only: pin a new site's
-  `toolkitRef` to the newest `v1.0.0` release candidate.
 
 Merging starts `DocsInfrastructurePipeline`. Its self-update gives the dispatcher the new routing entry, and each
 stage deploy adds the slug to the edge function and the catalogue. Registering a site before its first push is
@@ -461,7 +459,8 @@ with `CONFIG_PATH` `docs-site.yml` ([A merge that changes `/platform/`'s own reg
 entry](#a-merge-that-changes-platforms-own-registry-entry)).
 
 Once every site builds with the candidate, release `v1.0.0`, and remove each site's `toolkitRef` in one pull request,
-so they follow `latest` again.
+so they follow `latest` again. All three sites moved this way: on `v1.0.0-rc.3` by 2026-12-07, and following
+`latest` from `v1.0.0`, released on 2026-12-08.
 
 To move a site back, registry first again: set its entry's `toolkitRef` to `'v0.3.3'` or a later `v0.3` release,
 never `latest` once `v1.0.0` is out, and its `configPath` to `'mkdocs.yml'`, with its `docsPaths` as they were. Once

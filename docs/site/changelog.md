@@ -10,6 +10,12 @@ merged, and `## Unreleased` holds what has not.
 
 ## Unreleased
 
+`/orcasonar/`, `/platform/` and `/management-knowledgebase/` follow umccr/docs-toolkit's latest release again: their
+`v1.0.0-rc.3` pins are removed, now that `v1.0.0`, the same code, is the latest release. Each builds with it from its
+next push, and readers see no change. This merge's own `/platform/` release still builds with `rc.3`: the dispatcher
+learns the change from pipeline 1's self-update. [Onboarding](onboarding.md) and the [Runbook](runbook.md) no longer
+tell a new site to pin a release candidate.
+
 `/management-knowledgebase/` moves to toolkit `v1.0.0-rc.3`, the last of the three sites. Its registry entry pins the
 release candidate and reads the vault's settings from `docs-site.yml` in place of `mkdocs.yml`, so
 `PlatformServices/**` and `docs-site.yml` publish it. Its pushes stop at Build, and the live site stays as it is, until

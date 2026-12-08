@@ -3,7 +3,7 @@
 Sites are written in Markdown, set up by `docs-site.yml`, and built by `umccr-docs` with the platform's theme. Every
 site gets the same theme, Markdown and scripts; a site sets its content, not its presentation.
 
-This page is for toolkit `v1.0.0` and its release candidates, which build with Astro and Starlight. A site still on a
+This page is for toolkit `v1.0.0` and later, which build with Astro and Starlight. A site still on a
 `v0.3` release has a `mkdocs.yml` instead: see
 [Authoring for v0.3](https://github.com/umccr/docs-platform/blob/eb4d045/docs/site/authoring.md), and
 [Moving from mkdocs.yml](#moving-from-mkdocsyml) below.
