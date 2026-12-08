@@ -26,6 +26,11 @@ they were, on `v0.3.3`, until a release of each is started by hand with `rc.3`. 
 
 The registry refuses `v1.0.0-rc.2` as a `toolkitRef`: that tag went on `rc.1`'s commit, and has no release.
 
+The platform team's working record in `docs/` loses its copies: the HTML exports of the design documents beside their
+Markdown, a second copy of the delivery plan, and the planning note for moving the docs infrastructure here from
+frontend-infrastructure-pipelines, which is done. Git history keeps them. [Design](design.md#history) and
+[Tech stack](tech.md) describe `docs/design/` to match.
+
 ## 2026-12-06
 
 `/platform/` builds with toolkit `v1.0.0-rc.1`, on Astro and Starlight, from `docs-site.yml` in place of `mkdocs.yml`:

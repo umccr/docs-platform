@@ -62,7 +62,7 @@ test/               jest tests for all of the above, with cdk-nag
 docs/
   site/             the /platform/ site, published by the site pipeline: the catalogue, the pages for readers and
                     site owners, and the platform's project pages (project, tech, design, deploy, runbook, changelog)
-  design/           design pages and the design records (adr/), read on GitHub
+  design/           design documents and the design records (adr/), read on GitHub
   plans/            the proposal and the implementation plan
   issues/           write-ups of problems found and how they were resolved
 docs-site.yml       the /platform/ site's settings
