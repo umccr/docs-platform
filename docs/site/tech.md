@@ -44,7 +44,7 @@ docs-platform/
 ├── test/                      # jest tests for all of the above, with cdk-nag
 ├── docs/
 │   ├── site/                  # this site, /platform/, published by the site pipeline
-│   ├── design/                # design pages exported from the design documents, and the design records (adr/)
+│   ├── design/                # the design documents, each as of its date, and the design records (adr/)
 │   ├── plans/                 # the proposal and the implementation plan
 │   └── issues/                # write-ups of problems found and how they were resolved
 ├── docs-site.yml              # this site's settings

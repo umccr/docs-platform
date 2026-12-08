@@ -236,6 +236,6 @@ In prod, set `DOCS_CANONICAL_HOST` to `docs.umccr.org` in `config.ts` once the `
 ## History
 
 docs.umccr.org was proposed in the [proposal](../plans/proposal.md) and built to the
-[implementation plan](../plans/implementation-plan.md), which tracks the rollout. The design pages in
-[`docs/design/`](https://github.com/umccr/docs-platform/tree/main/docs/design) were exported from the design documents, each as of its date. Where one of them differs
+[implementation plan](../plans/implementation-plan.md), which tracks the rollout. The design documents in
+[`docs/design/`](https://github.com/umccr/docs-platform/tree/main/docs/design) are each as of its date. Where one of them differs
 from this page, the design records, [Deploying](deploy.md) or the [Runbook](runbook.md), the latter are current.
