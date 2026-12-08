@@ -489,9 +489,9 @@ A release starts when a push to a registered site's branch changes one of its `d
 
 | Site                         | Repository and branch                   | Paths that publish it                  | Builds with           |
 | ---------------------------- | --------------------------------------- | -------------------------------------- | --------------------- |
-| `/platform/`                 | `umccr/docs-platform` `main`            | `docs-site.yml`, `docs/site/**`        | `v1.0.0-rc.3`, pinned |
-| `/management-knowledgebase/` | `umccr/management-knowledgebase` `main` | `PlatformServices/**`, `docs-site.yml` | `v1.0.0-rc.3`, pinned |
-| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `docs-site.yml`             | `v1.0.0-rc.3`, pinned |
+| `/platform/`                 | `umccr/docs-platform` `main`            | `docs-site.yml`, `docs/site/**`        | `latest`              |
+| `/management-knowledgebase/` | `umccr/management-knowledgebase` `main` | `PlatformServices/**`, `docs-site.yml` | `latest`              |
+| `/orcasonar/`                | `umccr/orcasonar` `main`                | `docs/**`, `docs-site.yml`             | `latest`              |
 
 `latest` is umccr/docs-toolkit's latest release when the site's release starts, and the run's `TOOLKIT_REF` names
 its tag. The webhook exists before this repository is merged, so the merge itself starts the first `/platform/`

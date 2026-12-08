@@ -70,7 +70,7 @@ Both pipelines run in the toolchain account: `UMCCR-DocsInfrastructure` deploys 
 `UMCCR-DocsSitesPipeline` publishes the sites. The stg account has run no docs stage since 2026-10-21.
 [Design](design.md#hostnames) has how the hosts are wired.
 
-## Where it stands, on 2026-11-11
+## Where it stands, on 2026-12-08
 
 | Date       | Milestone                                                                                                                                                                                                                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -84,17 +84,18 @@ Both pipelines run in the toolchain account: `UMCCR-DocsInfrastructure` deploys 
 | 2026-11-04 | `v0.3.0`: a GitHub link under each page's title instead of "Edit this page", no classification banner, "On this page" marks the section a link went to, and Mermaid diagrams. `v0.3.1`: links labelled with code are rewritten like any other, so the knowledgebase publishes again.                          |
 | 2026-11-11 | The toolkit and theme move to their own repository, `umccr/docs-toolkit`, with their history and their tags from `v0.2.0` ([ADR-0010](../design/adr/0010-toolkit-repository.md)); every site, `/platform/` too, builds with `v0.3.1` from there.                                                              |
 | 2026-11-18 | Sites build with umccr/docs-toolkit's latest release, looked up when each release starts, unless the registry pins one ([ADR-0011](../design/adr/0011-latest-toolkit-release.md)): a toolkit release no longer needs a pull request here.                                                                     |
+| 2026-12-08 | Every site builds with toolkit `v1.0.0`, on Astro and Starlight, from `docs-site.yml` ([ADR-0003](../design/adr/0003-build-engine.md)): each moved on its release candidate, `v1.0.0-rc.3`, by 2026-12-07, and follows the latest release again.                                                              |
 
 Today `UMCCR-DocsHostingStack` runs in dev and prod, deployed by pipeline 1, and `/platform/`, the knowledgebase and
 `/orcasonar/` (the `docs/` folder of OrcaSonar's repository) publish to both through the site pipeline. All three
-build with toolkit v1's release candidate, `v1.0.0-rc.3`, from `docs-site.yml`, until `v1.0.0` is released. The chat panel answers in dev, where OrcaSonar runs. OrcaSonar's own
+build with umccr/docs-toolkit's latest release, `v1.0.0` from 2026-12-08, from `docs-site.yml`. The chat panel answers in dev, where OrcaSonar runs. OrcaSonar's own
 prod deploy is tracked in its repository.
 
 ## Open items
 
 | Open item                                                                                                                                                                       | Where it is decided                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every site moved to toolkit `v1.0.0`, on Astro and Starlight, one at a time and before Material for MkDocs's fixes end on 2027-05-05.                                           | [ADR-0003](../design/adr/0003-build-engine.md); docs-toolkit's [plan](https://github.com/umccr/docs-toolkit/blob/main/docs/astro-starlight.md) |
+| The site pipeline's pip install for `v0.x` toolkit releases, removed once no site may need to go back to `v0.3`; the `v0.3` line gets fixes until 2027-05-05.                   | [ADR-0003](../design/adr/0003-build-engine.md); docs-toolkit's [plan](https://github.com/umccr/docs-toolkit/blob/main/docs/astro-starlight.md) |
 | Prod's canonical host: `DOCS_CANONICAL_HOST` set to `docs.umccr.org`, so the other prod host redirects to it.                                                                   | `infrastructure/config.ts`; [Deploying](deploy.md#step-8-prod), step 3                                                                         |
 | Whether sites ask the dispatcher through GitHub OIDC instead of the public function URL; proposed and deferred on 2026-10-15.                                                   | [ADR-0009](../design/adr/0009-dispatch-from-github-actions.md)                                                                                 |
 | `umccr/docs-toolkit`'s rulesets, and immutable releases for the tags it carried over, `v0.2.0` to `v0.3.1`, made with `--latest=false` so that none becomes the sites' toolkit. | [its repository settings](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md#repository-settings)                                 |

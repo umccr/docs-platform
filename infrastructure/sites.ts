@@ -162,8 +162,6 @@ export const PLATFORM_SITE: DocsSite = {
   title: 'UMCCR docs platform',
   description:
     'Catalogue of UMCCR documentation, how to publish yours, and how the platform is built and run.',
-  // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
-  toolkitRef: 'v1.0.0-rc.3',
   docsPaths: ['docs-site.yml', 'docs/site/**'],
 };
 
@@ -173,8 +171,6 @@ export const MANAGEMENT_KNOWLEDGEBASE_SITE: DocsSite = {
   repo: 'umccr/management-knowledgebase',
   title: 'Management knowledgebase',
   description: 'Platform Services projects, decisions, priorities and working conventions.',
-  // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
-  toolkitRef: 'v1.0.0-rc.3',
   docsPaths: ['PlatformServices/**', 'docs-site.yml'],
 };
 
@@ -184,8 +180,6 @@ export const ORCASONAR_SITE: DocsSite = {
   repo: 'umccr/orcasonar',
   title: 'OrcaSonar',
   description: 'The service behind the chat panel: its design, API, deployment and operation.',
-  // Toolkit v1's release candidate, from docs-site.yml, until v1.0.0 (docs/site/runbook.md, "Move a site to toolkit v1").
-  toolkitRef: 'v1.0.0-rc.3',
 };
 
 /**

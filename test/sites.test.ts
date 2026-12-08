@@ -43,23 +43,23 @@ describe('registry', () => {
     expect(getDocsSites(appStage).map((entry) => entry.slug)).toEqual(slugs);
   });
 
-  test('publishes the knowledge base from its own repository, on pushes that change the vault', () => {
+  test('publishes the knowledge base from its own repository with the latest toolkit release, on pushes that change the vault', () => {
     expect(registered('management-knowledgebase')).toMatchObject({
       repo: 'umccr/management-knowledgebase',
       branch: 'main',
       configPath: 'docs-site.yml',
       docsPaths: ['PlatformServices/**', 'docs-site.yml'],
-      toolkitRef: 'v1.0.0-rc.3',
+      toolkitRef: DOCS_TOOLKIT_REF,
     });
   });
 
-  test('publishes OrcaSonar from its docs folder with the v1 release candidate, and not on code-only pushes', () => {
+  test('publishes OrcaSonar from its docs folder with the latest toolkit release, and not on code-only pushes', () => {
     const orcasonar = registered('orcasonar');
     expect(orcasonar).toMatchObject({
       repo: 'umccr/orcasonar',
       branch: 'main',
       configPath: 'docs-site.yml',
-      toolkitRef: 'v1.0.0-rc.3',
+      toolkitRef: DOCS_TOOLKIT_REF,
     });
 
     const publishes = (file: string) => touchesDocs([file], orcasonar.docsPaths);
@@ -71,12 +71,12 @@ describe('registry', () => {
     expect(publishes('infrastructure/stage/stateless-stack.ts')).toBe(false);
   });
 
-  test('builds the platform site from docs/site and docs-site.yml with the toolkit v1 release candidate', () => {
+  test('builds the platform site from docs/site and docs-site.yml with the latest toolkit release', () => {
     const platform = registered('platform');
     expect(platform).toMatchObject({
       repo: 'umccr/docs-platform',
       configPath: 'docs-site.yml',
-      toolkitRef: 'v1.0.0-rc.3',
+      toolkitRef: DOCS_TOOLKIT_REF,
     });
 
     // Its pages and settings publish it; the rest of docs/, the repository's tools and the CDK app never do.
