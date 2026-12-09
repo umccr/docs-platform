@@ -51,7 +51,7 @@ export const DOCS_SITES_PIPELINE_VARIABLES = {
   REPO: 'GitHub owner/repo the commit came from',
   COMMIT: 'the pushed commit',
   RELEASE: "the site's release number; a publish skips if a newer release is live",
-  CONFIG_PATH: "path of the site's settings: docs-site.yml from toolkit v1.0.0, mkdocs.yml before",
+  CONFIG_PATH: "path of the site's settings, its docs-site.yml",
   TOOLKIT_REF:
     'docs-toolkit release tag or full commit that builds and publishes the site (never latest)',
   STAGES: 'comma-separated stages the site publishes to (beta, prod)',
@@ -69,30 +69,23 @@ export const REFUSE_UNPINNED_TOOLKIT_REF =
   '{ echo "TOOLKIT_REF \'$TOOLKIT_REF\' is not a docs-toolkit release tag or full commit: the fetch build resolves latest, so a release started by hand names the tag"; exit 1; }';
 
 /**
- * Installs the toolkit cloned into `$TOOLKIT_DIR` the way its release needs, and puts `umccr-docs` in `$TOOLKIT_BIN`,
- * which is on the path:
+ * Installs the toolkit cloned into `$TOOLKIT_DIR`, a `v1.0.0` or later release, and puts `umccr-docs` in
+ * `$TOOLKIT_BIN`, which is on the path. The toolkit is TypeScript run by Node.js (ADR-0003): corepack runs the pnpm the
+ * release names in its `package.json`, which installs its `pnpm-lock.yaml`'s packages, frozen, and no install scripts.
+ * `umccr-docs` is a wrapper that runs the release's `scripts/cli.ts`.
  *
- * - `v1.0.0` on, TypeScript run by Node.js (ADR-0003): a `pnpm-lock.yaml`. Corepack runs the pnpm the release names in
- *   its `package.json`, which installs the lockfile's packages, frozen, and no install scripts. `umccr-docs` is a
- *   wrapper that runs the release's `scripts/cli.ts`.
- * - `v0.2.0` to `v0.3.x`, Python on MkDocs: `requirements/build.txt`, the engine pinned by hash, then the package.
- *
- * A ref with neither, such as a commit from before `v0.2.0`, stops with what to do instead of failing in an installer.
- * Both stay until no site pins a `v0.x` release.
+ * A ref with no `pnpm-lock.yaml`, such as a `v0.x` release, stops with what to do instead of failing in an installer.
+ * The Python install for `v0.2.0` to `v0.3.x` was removed on 2026-12-09, once every site built with `v1.0.0`.
  */
 export const INSTALL_TOOLKIT_RELEASE = [
-  'if [ -f "$TOOLKIT_DIR/pnpm-lock.yaml" ]; then',
-  '  export COREPACK_ENABLE_DOWNLOAD_PROMPT=0',
-  '  (cd "$TOOLKIT_DIR" && corepack pnpm install --frozen-lockfile --reporter=append-only)',
-  `  printf '#!/bin/sh\\nexec node %s/scripts/cli.ts "$@"\\n' "$TOOLKIT_DIR" > "$TOOLKIT_BIN/umccr-docs"`,
-  '  chmod +x "$TOOLKIT_BIN/umccr-docs"',
-  'elif [ -f "$TOOLKIT_DIR/requirements/build.txt" ]; then',
-  '  python -m pip install --quiet --require-hashes --no-deps -r "$TOOLKIT_DIR/requirements/build.txt"',
-  '  python -m pip install --quiet --no-deps "$TOOLKIT_DIR"',
-  'else',
-  '  echo "docs-toolkit at $TOOLKIT_REF has no pnpm-lock.yaml and no engine pins (requirements/build.txt): point the site toolkitRef at a release from v0.2.0"',
+  'if [ ! -f "$TOOLKIT_DIR/pnpm-lock.yaml" ]; then',
+  '  echo "docs-toolkit at $TOOLKIT_REF has no pnpm-lock.yaml: it is older than v1.0.0, the first release this pipeline installs. Point the site toolkitRef at v1.0.0 or later"',
   '  exit 1',
   'fi',
+  'export COREPACK_ENABLE_DOWNLOAD_PROMPT=0',
+  '(cd "$TOOLKIT_DIR" && corepack pnpm install --frozen-lockfile --reporter=append-only)',
+  `printf '#!/bin/sh\\nexec node %s/scripts/cli.ts "$@"\\n' "$TOOLKIT_DIR" > "$TOOLKIT_BIN/umccr-docs"`,
+  'chmod +x "$TOOLKIT_BIN/umccr-docs"',
 ].join('\n');
 
 /**
@@ -109,10 +102,10 @@ const INSTALL_TOOLKIT = [
   'umccr-docs --version',
 ];
 
-/** Both runtimes, for a `v1` release (Node.js) or a `v0.x` one (Python): see {@link INSTALL_TOOLKIT_RELEASE}. */
-const RUNTIME_VERSIONS = { python: '3.12', nodejs: '24' };
+/** Node.js, which runs the toolkit: see {@link INSTALL_TOOLKIT_RELEASE}. */
+const RUNTIME_VERSIONS = { nodejs: '24' };
 
-/** Where the toolkit is cloned, and where `umccr-docs` goes for a `v1` release: a folder on CodeBuild's path. */
+/** Where the toolkit is cloned, and where `umccr-docs` goes: a folder on CodeBuild's path. */
 const TOOLKIT_VARIABLES = { TOOLKIT_DIR: '/tmp/docs-toolkit', TOOLKIT_BIN: '/usr/local/bin' };
 
 const stageTitle = (stage: AppStage): string => stage.charAt(0).toUpperCase() + stage.slice(1);
@@ -249,8 +242,8 @@ export class DocsSitesPipeline extends Construct {
   }
 
   /**
-   * Check, strict build, verify and export, with the toolkit at the release's ref. No AWS access beyond artifacts. A
-   * `v1` release builds the site in its own Astro project, in `$TOOLKIT_DIR`, then moves it to `out/site`.
+   * Check, strict build, verify and export, with the toolkit at the release's ref. No AWS access beyond artifacts. The
+   * toolkit builds the site in its own Astro project, in `$TOOLKIT_DIR`, then moves it to `out/site`.
    */
   private buildProject(): PipelineProject {
     return new PipelineProject(this, 'BuildProject', {

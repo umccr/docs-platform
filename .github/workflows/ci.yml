@@ -20,9 +20,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.12'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
@@ -30,8 +27,8 @@ jobs:
       # PLATFORM_SITE in infrastructure/sites.ts, or the registry's defaults. `latest` is the latest release, found as
       # the fetch build finds it (RESOLVE_LATEST_TOOLKIT in infrastructure/toolchain/fetch-build.ts), so a toolkit
       # release shows here on the next run. The release is installed as the pipeline installs it
-      # (INSTALL_TOOLKIT_RELEASE in infrastructure/toolchain/sites-pipeline.ts): with pnpm from v1.0.0, with pip
-      # before. The toolkit's own tests and the builds of its examples run there.
+      # (INSTALL_TOOLKIT_RELEASE in infrastructure/toolchain/sites-pipeline.ts), with pnpm: v1.0.0 and later only.
+      # The toolkit's own tests and the builds of its examples run there.
       - name: Install the toolkit
         run: |
           registry=infrastructure/sites.ts
@@ -56,19 +53,15 @@ jobs:
           git clone --quiet https://github.com/umccr/docs-toolkit.git "$TOOLKIT_DIR"
           git -C "$TOOLKIT_DIR" checkout --quiet "$TOOLKIT_REF"
           mkdir -p "$TOOLKIT_BIN" && echo "$TOOLKIT_BIN" >> "$GITHUB_PATH"
-          if [ -f "$TOOLKIT_DIR/pnpm-lock.yaml" ]; then
-            export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-            (cd "$TOOLKIT_DIR" && corepack pnpm install --frozen-lockfile --reporter=append-only)
-            # shellcheck disable=SC2016 # "$@" is the wrapper's, expanded when it runs
-            printf '#!/bin/sh\nexec node %s/scripts/cli.ts "$@"\n' "$TOOLKIT_DIR" > "$TOOLKIT_BIN/umccr-docs"
-            chmod +x "$TOOLKIT_BIN/umccr-docs"
-          elif [ -f "$TOOLKIT_DIR/requirements/build.txt" ]; then
-            python -m pip install --quiet --require-hashes --no-deps -r "$TOOLKIT_DIR/requirements/build.txt"
-            python -m pip install --quiet --no-deps "$TOOLKIT_DIR"
-          else
-            echo "docs-toolkit at $TOOLKIT_REF has no pnpm-lock.yaml and no engine pins (requirements/build.txt): point the site toolkitRef at a release from v0.2.0"
+          if [ ! -f "$TOOLKIT_DIR/pnpm-lock.yaml" ]; then
+            echo "docs-toolkit at $TOOLKIT_REF has no pnpm-lock.yaml: it is older than v1.0.0, the first release this pipeline installs. Point the site toolkitRef at v1.0.0 or later"
             exit 1
           fi
+          export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+          (cd "$TOOLKIT_DIR" && corepack pnpm install --frozen-lockfile --reporter=append-only)
+          # shellcheck disable=SC2016 # "$@" is the wrapper's, expanded when it runs
+          printf '#!/bin/sh\nexec node %s/scripts/cli.ts "$@"\n' "$TOOLKIT_DIR" > "$TOOLKIT_BIN/umccr-docs"
+          chmod +x "$TOOLKIT_BIN/umccr-docs"
       - name: Build and check
         run: |
           umccr-docs --version

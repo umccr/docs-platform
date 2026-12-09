@@ -181,9 +181,10 @@ Step-by-step commands, checks and troubleshooting: [Deploying](../site/deploy.md
 
 - [x] Dropped on 2026-11-17: the repository keeps no `.github/CODEOWNERS`; a reviewed pull request on `main` is the
       gate.
-- [ ] Move every site to toolkit `v1.0.0`, on Astro and Starlight, one at a time and before 2027-05-05: the install
+- [x] Move every site to toolkit `v1.0.0`, on Astro and Starlight, one at a time and before 2027-05-05: the install
       step, the Content Security Policy for search, CI, and the Authoring and Onboarding pages here first
-      ([ADR-0003](../design/adr/0003-build-engine.md)).
+      ([ADR-0003](../design/adr/0003-build-engine.md)). Done on 2026-12-09, when the site pipeline stopped installing
+      `v0.x` releases.
 
 ### Order of dependencies
 
@@ -211,7 +212,7 @@ Step-by-step commands, checks and troubleshooting: [Deploying](../site/deploy.md
 
 | Risk | Mitigation |
 | --- | --- |
-| Material for MkDocs gets only critical fixes, until 2027-05-05 | MkDocs 1.6 pinned until the sites move to toolkit `v1.0.0`, on Astro and Starlight, before that date (ADR-0003) |
+| Material for MkDocs gets only critical fixes, until 2027-05-05 | every site moved to toolkit `v1.0.0`, on Astro and Starlight, by 2026-12-09, and the site pipeline installs no older release (ADR-0003) |
 | The session code at the edge is custom | small, and covered by tests that execute the generated function and check a Lambda-minted cookie end to end |
 | The session key is part of the edge function's code | readable only inside the stage account, by principals that can generally read the bucket anyway; one config change rotates it (ADR-0002) |
 | Amplify tokens are readable by any script on the origin | no project scripts; one platform script; strict CSP |

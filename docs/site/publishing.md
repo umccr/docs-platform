@@ -23,10 +23,10 @@ no running system.
 Every release, in the site pipeline's build step:
 
 1. installs the platform toolkit at the release the site registry names for your site, with its pinned
-   dependencies: a frozen pnpm lockfile from `v1.0.0`, hash-verified pip packages before it;
+   dependencies: a frozen pnpm lockfile;
 2. `umccr-docs check`: the contract in [Authoring](authoring.md);
 3. `umccr-docs build`: Obsidian syntax and links that leave the docs folder rewritten, then the build, which fails
-   on broken links and, from `v1.0.0`, on links to headings that are not there;
+   on broken links and on links to headings that are not there;
 4. `umccr-docs verify-site`: the built site has `index.html` and `404.html`, and contains no source maps, dotfiles,
    credential files, oversized files or text that looks like a credential;
 5. `umccr-docs export-kb`: the same pages as plain Markdown with metadata, for the chat (below).

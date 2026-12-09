@@ -39,9 +39,8 @@ export interface DocsSite {
   readonly branch?: string;
 
   /**
-   * Path of the site's settings, relative to the repository root: `docs-site.yml` for toolkit `v1.0.0` on, or
-   * `mkdocs.yml` for a site that still builds with a `v0.x` release, which cannot read `docs-site.yml`. It must suit
-   * {@link DocsSite.toolkitRef}. Default: `docs-site.yml`.
+   * Path of the site's settings, relative to the repository root: a file named `docs-site.yml`, which toolkit `v1.0.0`
+   * and later read. Default: `docs-site.yml`, at the root.
    */
   readonly configPath?: string;
 
@@ -56,7 +55,8 @@ export interface DocsSite {
    * The release of `umccr/docs-toolkit` whose toolkit and theme build the site. {@link LATEST_TOOLKIT_REF} is the
    * latest release on GitHub when each release of the site starts, so a toolkit release reaches the site at its next
    * push. A release tag such as `v1.2.0`, or a full commit SHA, pins the site to it. Never a branch: each run builds
-   * with one fixed ref, which its `TOOLKIT_REF` variable names. Default: {@link DOCS_TOOLKIT_REF}.
+   * with one fixed ref, which its `TOOLKIT_REF` variable names. Never a `v0.x` release, which the site pipeline no
+   * longer installs. Default: {@link DOCS_TOOLKIT_REF}.
    */
   readonly toolkitRef?: string;
 
@@ -94,8 +94,8 @@ const DEFAULT_BRANCH = 'main';
  */
 const DEFAULT_CONFIG_PATH = 'docs-site.yml';
 
-/** The settings files of the toolkit's releases: `v1.0.0` on, and `v0.x`. */
-export const CONFIG_FILES = ['docs-site.yml', 'mkdocs.yml'];
+/** The settings file the toolkit reads, from `v1.0.0`. */
+const CONFIG_FILE = 'docs-site.yml';
 
 /** `docs/**` and the settings file, in the settings' folder. */
 const defaultDocsPaths = (configPath: string): string[] => {
@@ -138,6 +138,12 @@ const TOOLKIT_REF_PATTERN = /^(?:latest|v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?|[0-9a-
  * on a commit whose toolkit is another version: no site may pin one. `v1.0.0-rc.2` is on `v1.0.0-rc.1`'s commit.
  */
 export const REFUSED_TOOLKIT_TAGS: readonly string[] = ['v1.0.0-rc.2'];
+
+/**
+ * umccr/docs-toolkit's `v0.x` tags: the Python toolkit on MkDocs, which reads `mkdocs.yml`. The site pipeline installs
+ * `v1.0.0` and later only, since 2026-12-09.
+ */
+const V0_TOOLKIT_TAG = /^v0\./;
 
 /** Relative paths and globs: no leading slash, no `..` segment. */
 const PATH_PATTERN = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[^\s]+$/;
@@ -194,9 +200,9 @@ export const DOCS_SITES: DocsSite[] = [
 
 /**
  * Throw if the registry is unusable, once each entry's defaults are filled in: an invalid, reserved or duplicate slug,
- * a missing title, a malformed repository, branch or path, settings that are neither `docs-site.yml` nor
- * `mkdocs.yml`, a toolkit ref that is not `latest`, a release tag or a commit, two sites on one repository and branch,
- * or a site with no stage to publish to.
+ * a missing title, a malformed repository, branch or path, settings that are not a `docs-site.yml`, a toolkit ref
+ * that is not `latest`, a release tag from `v1.0.0` or a commit, two sites on one repository and branch, or a site
+ * with no stage to publish to.
  */
 export const validateDocsSites = (sites: DocsSite[]): void => {
   const seen = new Set<string>();
@@ -241,10 +247,10 @@ export const validateDocsSites = (sites: DocsSite[]): void => {
     if (!PATH_PATTERN.test(site.configPath)) {
       throw new Error(`Docs site '${site.slug}' has an invalid config path '${site.configPath}'`);
     }
-    // The toolkit reads its settings by file name: `docs-site.yml` from v1.0.0, `mkdocs.yml` before.
-    if (!CONFIG_FILES.includes(site.configPath.slice(site.configPath.lastIndexOf('/') + 1))) {
+    // The toolkit reads its settings by file name.
+    if (site.configPath.slice(site.configPath.lastIndexOf('/') + 1) !== CONFIG_FILE) {
       throw new Error(
-        `Docs site '${site.slug}' has config path '${site.configPath}'; name ${CONFIG_FILES.join(' or ')}`
+        `Docs site '${site.slug}' has config path '${site.configPath}'; name ${CONFIG_FILE}`
       );
     }
     if (site.docsPaths.length === 0 || !site.docsPaths.every((glob) => PATH_PATTERN.test(glob))) {
@@ -262,6 +268,12 @@ export const validateDocsSites = (sites: DocsSite[]): void => {
       throw new Error(
         `Docs site '${site.slug}' has toolkit ref '${site.toolkitRef}', a tag umccr/docs-toolkit's release ` +
           'workflow refused: it has no release. Pin a released tag'
+      );
+    }
+    if (V0_TOOLKIT_TAG.test(site.toolkitRef)) {
+      throw new Error(
+        `Docs site '${site.slug}' has toolkit ref '${site.toolkitRef}', a v0.x release, which the site pipeline ` +
+          `no longer installs; use ${LATEST_TOOLKIT_REF} or v1.0.0 and later`
       );
     }
 

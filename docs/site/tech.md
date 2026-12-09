@@ -16,7 +16,7 @@ fits together, in [Design](design.md).
 | Package manager | pnpm `10.34.5` through Corepack |
 | Sign-in page | Amplify `^6.22.1`, bundled by esbuild `^0.28.2` when the app is synthesized |
 | Lambdas | the session Lambda checks tokens with `aws-jwt-verify` `^5.2.1`; the dispatcher matches docs paths with `minimatch` `^11.0.4`. AWS SDK v3: `client-secrets-manager` in both, `client-dynamodb` and `client-codebuild` in the dispatcher |
-| Toolkit and theme | `umccr-docs` from [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit), at its latest release unless a site pins one (`DOCS_TOOLKIT_REF`): from `v1.0.0`, Astro and Starlight on Node.js 24, installed with pnpm; before it, Material for MkDocs on MkDocs 1.6 with Python 3.12, installed with pip; and the theme's copy of Mermaid. Its [CONTRIBUTING.md](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md) lists their versions |
+| Toolkit and theme | `umccr-docs` from [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit), at its latest release unless a site pins one (`DOCS_TOOLKIT_REF`), `v1.0.0` or later: Astro and Starlight on Node.js 24, installed with pnpm, and the theme's copy of Mermaid. Its [CONTRIBUTING.md](https://github.com/umccr/docs-toolkit/blob/main/CONTRIBUTING.md) lists their versions |
 | Tests | jest `^30.5.1` with ts-jest for the CDK app and the code it deploys |
 | Lint and format | ESLint `^10.14.0` with typescript-eslint and Prettier `^3.9.6` for the CDK app |
 | Repository checks | pre-commit, `4.7.0` in CI, with its hooks pinned by commit: detect-secrets `1.5.0`; actionlint `1.7.12` and zizmor `1.30.1` for the workflows; pre-commit-hooks `6.0.0` |
@@ -115,7 +115,7 @@ its `serve` at the repository root, with `--config` the entry's `configPath`.
 
 | When you change | Also change |
 | --- | --- |
-| a site's entry in `infrastructure/sites.ts` | nothing else here: the dispatcher's routes, the edge function's slug table and the catalogue all derive from it. The site's `docs-site.yml` has the same `slug`; on a `v0.3` release, its `mkdocs.yml` has `site_url` `https://docs.umccr.org/<slug>/`. For `/platform/`, keep `configPath` and `toolkitRef` on one line each: CI reads them |
+| a site's entry in `infrastructure/sites.ts` | nothing else here: the dispatcher's routes, the edge function's slug table and the catalogue all derive from it. The site's `docs-site.yml` has the same `slug`. For `/platform/`, keep `configPath` and `toolkitRef` on one line each: CI reads them |
 | `DOCS_TOOLKIT_REF` | nothing for a toolkit release: it is `latest`. Keep its line as it is: CI reads it, and `test/sites.test.ts` checks it. A tag there would pin every site that pins none of its own, and must be released in umccr/docs-toolkit first |
 | how the latest release is found, `RESOLVE_LATEST_TOOLKIT` in `infrastructure/toolchain/fetch-build.ts` | CI's "Install the toolkit" step, which finds it the same way; `test/sites.test.ts` checks that they match |
 | `DOCS_DOMAIN_NAMES` | the Cognito callback URLs (`umccr/infrastructure` `cognito_aai/app_docs.tf`) and the certificate (`umccr_docs_domain`) |

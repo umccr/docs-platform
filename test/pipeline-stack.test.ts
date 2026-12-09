@@ -360,7 +360,6 @@ describe('site publishing', () => {
         const check = spec.indexOf(reason);
         expect(check).toBeGreaterThan(-1);
         expect(check).toBeLessThan(spec.indexOf('pnpm install'));
-        expect(check).toBeLessThan(spec.indexOf('pip install'));
       }
     }
   });
@@ -369,9 +368,10 @@ describe('site publishing', () => {
     for (const spec of toolkitBuildSpecs()) {
       expect(spec).toContain('git clone --quiet https://github.com/umccr/docs-toolkit.git');
       expect(spec).toContain(JSON.stringify(INSTALL_TOOLKIT_RELEASE).slice(1, -1));
-      // Node.js for a v1 release, Python for a v0.x one.
+      // Node.js runs the toolkit. Python ran the v0.x releases, which the pipeline no longer installs.
       expect(spec).toMatch(/\\?"nodejs\\?": ?\\?"24\\?"/);
-      expect(spec).toMatch(/\\?"python\\?": ?\\?"3\.12\\?"/);
+      expect(spec).not.toMatch(/\\?"python\\?":/);
+      expect(spec).not.toContain('pip install');
       expect(spec).toMatch(/\\?"TOOLKIT_BIN\\?": ?\\?"\/usr\/local\/bin\\?"/);
       // The toolkit is at the clone's root; nothing installs from docs-platform any more.
       expect(spec).not.toContain('$TOOLKIT_DIR/toolkit');
@@ -425,19 +425,13 @@ describe('site publishing', () => {
       ]);
     });
 
-    test('installs a v0.x release with pip, its engine pinned by hash', () => {
-      const { status, calls, toolkit } = install(['requirements/build.txt', 'pyproject.toml']);
-      expect(status).toBe(0);
-      expect(calls.map((call) => call.replace(/^python \S+ /, 'python '))).toEqual([
-        `python -m pip install --quiet --require-hashes --no-deps -r ${toolkit}/requirements/build.txt`,
-        `python -m pip install --quiet --no-deps ${toolkit}`,
-      ]);
-    });
-
-    test('stops with a reason when the ref is neither', () => {
-      const { status, output, calls } = install(['README.md']);
+    test.each([
+      ['a v0.x release, with its pip pins', ['requirements/build.txt', 'pyproject.toml']],
+      ['a ref with no lockfile at all', ['README.md']],
+    ])('stops with a reason, and installs nothing, for %s', (_label, files) => {
+      const { status, output, calls } = install(files);
       expect(status).toBe(1);
-      expect(output).toContain('has no pnpm-lock.yaml and no engine pins');
+      expect(output).toContain('has no pnpm-lock.yaml: it is older than v1.0.0');
       expect(calls).toEqual([]);
     });
   });
@@ -451,7 +445,7 @@ describe('site publishing', () => {
       return { status: result.status ?? -1, output: result.stdout + result.stderr };
     };
 
-    test.each(['v0.3.2', 'v0.4.0-rc.1', 'a'.repeat(40)])('lets a run with %p install', (ref) => {
+    test.each(['v1.0.0', 'v1.1.0-rc.1', 'a'.repeat(40)])('lets a run with %p install', (ref) => {
       expect(run(ref).status).toBe(0);
     });
 

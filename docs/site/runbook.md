@@ -65,7 +65,7 @@ differs from the templates' layout:
 | --- | --- |
 | `description` | none |
 | `branch` | `main`: pushes to it publish the site |
-| `configPath` | `docs-site.yml`; `mkdocs.yml` for a site on a `v0.3` release |
+| `configPath` | `docs-site.yml`: the settings file must have that name, at the root or in a folder |
 | `docsPaths` | `docs/**` and the settings file, in the settings' folder: a push that changes none of them publishes nothing |
 | `toolkitRef` | `DOCS_TOOLKIT_REF`, `latest`: the toolkit's latest release when each release of the site starts. A docs-toolkit release tag or full commit SHA pins the site to it; never a branch |
 | `stages` | beta (dev), then prod: the platform's two stages |
@@ -363,7 +363,7 @@ for id in $(aws codepipeline list-pipeline-executions --pipeline-name UMCCR-Docs
 done
 ```
 
-For `/management-knowledgebase/` on `v0.2.0`, the variables were:
+For `/management-knowledgebase/` on `v1.0.0`, the variables are:
 
 ```json
 {
@@ -373,8 +373,8 @@ For `/management-knowledgebase/` on `v0.2.0`, the variables were:
     { "name": "REPO", "value": "umccr/management-knowledgebase" },
     { "name": "COMMIT", "value": "<the live release's commit>" },
     { "name": "RELEASE", "value": "<the next number, from step 2 of starting a release by hand>" },
-    { "name": "CONFIG_PATH", "value": "mkdocs.yml" },
-    { "name": "TOOLKIT_REF", "value": "v0.2.0" },
+    { "name": "CONFIG_PATH", "value": "docs-site.yml" },
+    { "name": "TOOLKIT_REF", "value": "v1.0.0" },
     { "name": "STAGES", "value": "beta,prod" }
   ],
   "sourceRevisions": [
@@ -401,7 +401,7 @@ Each stage's `sites/<slug>/_publish.json` shows the new release; read it with th
 ### Pin a site to a release
 
 Pin a site that must not move yet, such as one that needs changes before a breaking release, or one that tries a
-pre-release (`v0.4.0-rc.1`) before the others. On a branch off `main`, set the site's `toolkitRef` in
+pre-release (`v1.1.0-rc.1`) before the others. On a branch off `main`, set the site's `toolkitRef` in
 `infrastructure/sites.ts` to the tag, change what `test/sites.test.ts` expects of the site, and add a changelog entry
 saying why. CI builds `/platform/` with its entry's `toolkitRef` and `configPath`, so a pin on `/platform/` shows in
 the pull request's checks.
@@ -460,13 +460,12 @@ entry](#a-merge-that-changes-platforms-own-registry-entry)).
 
 Once every site builds with the candidate, release `v1.0.0`, and remove each site's `toolkitRef` in one pull request,
 so they follow `latest` again. All three sites moved this way: on `v1.0.0-rc.3` by 2026-12-07, and following
-`latest` from `v1.0.0`, released on 2026-12-08.
+`latest` from `v1.0.0`, released on 2026-12-09.
 
-To move a site back, registry first again: set its entry's `toolkitRef` to `'v0.3.3'` or a later `v0.3` release,
-never `latest` once `v1.0.0` is out, and its `configPath` to `'mkdocs.yml'`, with its `docsPaths` as they were. Once
-the self-update is done, revert the site's pull request: that restores `mkdocs.yml` and publishes the site. `v0.3.3`
-is the oldest release a site may go back to
-([A CSP change that needs a toolkit release](#a-csp-change-that-needs-a-toolkit-release)).
+Since 2026-12-09 the site pipeline installs `v1.0.0` and later only, and the registry refuses a `v0.x` `toolkitRef`
+and a `mkdocs.yml`. A site cannot go back to `v0.3` from its registry entry: that would first take reverting, here,
+the change that removed the `v0.x` install, and then the steps above in reverse. Roll back to an earlier `v1` release,
+or fix forward, instead ([Roll back a toolkit release](#roll-back-a-toolkit-release)).
 
 ### Versioning
 
@@ -477,10 +476,10 @@ is the oldest release a site may go back to
   pinned to its release candidates first. From then on, a breaking change takes a new major version, and it reaches
   every site that follows `latest` like any other release.
 - A registry `toolkitRef` is `latest`, or a release tag or a full commit SHA of umccr/docs-toolkit; never a branch.
-  The registry refuses anything else, and the tags docs-toolkit's release workflow refused (`REFUSED_TOOLKIT_TAGS`,
-  now `v1.0.0-rc.2`): they have no release, and hold another version's toolkit. A run's `TOOLKIT_REF` is always a tag
-  or a commit: the fetch build resolves `latest`, and the site pipeline refuses a run started with anything else. Never
-  start a run by hand with a refused tag.
+  The registry refuses anything else; the tags docs-toolkit's release workflow refused (`REFUSED_TOOLKIT_TAGS`, now
+  `v1.0.0-rc.2`), which have no release and hold another version's toolkit; and `v0.x` tags, which the site pipeline
+  no longer installs. A run's `TOOLKIT_REF` is always a tag or a commit: the fetch build resolves `latest`, and the
+  site pipeline refuses a run started with anything else. Never start a run by hand with a refused tag.
 - This repository's tags, `v0.1.0` to `v0.3.1`, are the toolkit releases from before it moved
   ([ADR-0010](../design/adr/0010-toolkit-repository.md)), and stay as they were.
 
@@ -520,7 +519,8 @@ inline script, `v0.3.3` or later:
    the colour scheme toggle, search and a diagram, with no Content Security Policy errors in the browser console.
    Then approve prod.
 
-After that, a site must not go back to a release before `v0.3.3`: pin or roll back only to `v0.3.3` or later.
+After that, a site must not go back to a release that writes an inline script. None of the releases the site
+pipeline installs, `v1.0.0` and later, writes one.
 
 ### Roll back a toolkit release
 
@@ -531,11 +531,8 @@ release that builds but publishes something wrong:
   latest release**, and save; immutable releases allow it. Sites that follow `latest` build with it again from their
   next push, with nothing deployed here. The next release made there becomes latest if no released version is higher.
 - **One site**: [pin it](#pin-a-site-to-a-release) to the previous tag.
-- **Across `v1.0.0`**: a `v0.3` release reads `mkdocs.yml`, so marking one latest stops every site on
-  `docs-site.yml` at Build. Move a site back as [Move a site to toolkit v1](#move-a-site-to-toolkit-v1) says, instead.
-
-Not before `v0.3.3`, once the policy runs no inline script ([A CSP change that needs a toolkit
-release](#a-csp-change-that-needs-a-toolkit-release)): pages built with an earlier release lose the theme's scripts.
+- **Never across `v1.0.0`**: the site pipeline installs `v1.0.0` and later only, so a `v0.3` release marked latest
+  stops every site that follows `latest` at Build ([Move a site to toolkit v1](#move-a-site-to-toolkit-v1)).
 
 To rebuild a site straight away, [start a release by hand](#start-a-release-by-hand) from its live release's source
 object, with `TOOLKIT_REF` set to the previous tag. Re-running an existing release does not do this: it keeps the

@@ -165,18 +165,13 @@ describe('defaults', () => {
       'handbook/docs/**',
       'handbook/docs-site.yml',
     ]);
-    // A site still on a v0.x toolkit, with its mkdocs.yml.
-    expect(resolveDocsSite(site({ configPath: 'handbook/mkdocs.yml' })).docsPaths).toEqual([
-      'handbook/docs/**',
-      'handbook/mkdocs.yml',
-    ]);
   });
 
   test('never replace what an entry sets', () => {
     const custom = {
       description: 'One line',
       branch: 'docs',
-      configPath: 'site/mkdocs.yml',
+      configPath: 'site/docs-site.yml',
       docsPaths: ['site/**'],
       toolkitRef: 'v9.9.9',
       stages: [AppStage.BETA],
@@ -251,18 +246,24 @@ describe('validation', () => {
   );
 
   test('rejects an absolute config path', () => {
-    expect(() => validateDocsSites([site({ configPath: '/mkdocs.yml' })])).toThrow(/config path/);
+    expect(() => validateDocsSites([site({ configPath: '/docs-site.yml' })])).toThrow(
+      /config path/
+    );
   });
 
-  test.each(['docs-site.yaml', 'site/settings.yml', 'mkdocs.yaml', 'docs-site.yml/'])(
-    'rejects settings the toolkit would not read, %p',
-    (configPath) => {
-      expect(() => validateDocsSites([site({ configPath })])).toThrow(/config path/);
-    }
-  );
+  // mkdocs.yml was the v0.x toolkit's, which the site pipeline no longer installs.
+  test.each([
+    'docs-site.yaml',
+    'site/settings.yml',
+    'mkdocs.yml',
+    'handbook/mkdocs.yml',
+    'docs-site.yml/',
+  ])('rejects settings the toolkit would not read, %p', (configPath) => {
+    expect(() => validateDocsSites([site({ configPath })])).toThrow(/config path/);
+  });
 
-  test.each(['docs-site.yml', 'handbook/docs-site.yml', 'mkdocs.yml', 'handbook/mkdocs.yml'])(
-    'accepts the settings of either toolkit, %p',
+  test.each(['docs-site.yml', 'handbook/docs-site.yml'])(
+    'accepts the toolkit settings %p',
     (configPath) => {
       expect(() => validateDocsSites([site({ configPath })])).not.toThrow();
     }
@@ -285,6 +286,13 @@ describe('validation', () => {
     'accepts the toolkit ref %p',
     (toolkitRef) => {
       expect(() => validateDocsSites([site({ toolkitRef })])).not.toThrow();
+    }
+  );
+
+  test.each(['v0.3.3', 'v0.2.0', 'v0.4.0-rc.1'])(
+    'refuses the v0.x toolkit ref %p: the site pipeline installs v1.0.0 and later only',
+    (toolkitRef) => {
+      expect(() => validateDocsSites([site({ toolkitRef })])).toThrow(/no longer installs/);
     }
   );
 
