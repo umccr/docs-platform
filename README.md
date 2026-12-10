@@ -27,7 +27,7 @@ which indexes the documents each publish exports.
 | `umccr/docs-toolkit` | the `umccr-docs` toolkit and the theme, released as git tags that the registry pins |
 | `umccr/infrastructure` | the `docs-app` Cognito client and the docs certificate (Terraform) |
 | `umccr/orcasonar` | the chat API, its knowledge base and the bucket documents are exported to |
-| participating repositories | their Markdown and `docs-site.yml` (`mkdocs.yml` on a `v0.3` release) |
+| participating repositories | their Markdown and `docs-site.yml` |
 
 See [ADR-0008](docs/design/adr/0008-infrastructure-in-docs-platform.md) for why the infrastructure lives here. The
 `/platform/` site is built from [docs/site/](docs/site/index.md) with the root `docs-site.yml`: the catalogue, the pages

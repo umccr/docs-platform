@@ -79,7 +79,7 @@ Everything runs in ap-southeast-2, except the docs certificate, which CloudFront
 | AWS CLI                              | v2                                                                                                                                                                                                                                   | every step                                                       |
 | Terraform                            | 1.5.7 or later                                                                                                                                                                                                                       | step 1                                                           |
 | Node.js with Corepack                | 22 or later (`.nvmrc`); Corepack provides pnpm 10.34.5. If another pnpm is first on your `PATH`, run `corepack pnpm@10.34.5 …` instead: a newer pnpm rewrites `packageManager` in `package.json` and adds itself to `pnpm-lock.yaml` | steps 3 and 4                                                    |
-| Python                               | 3.12, to preview a site on a `v0.3` toolkit release or publish one by hand; a site on `v1` needs Node.js 24 instead                                                                                                                  | step 3, where `make install` creates `.venv`; publishing by hand |
+| Node.js 24                           | to run the toolkit: preview a site, or publish one by hand                                                                                                                                                                           | publishing by hand                                               |
 | [pre-commit](https://pre-commit.com) | any recent                                                                                                                                                                                                                           | step 3, where `make install` installs its git hook               |
 | `git`, `curl`, `dig`, `jq`           | any recent                                                                                                                                                                                                                           | every step                                                       |
 
@@ -553,7 +553,7 @@ To check, open any page on `https://docs.dev.umccr.org/` signed in, open the cha
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | the CDK app: `bin/`, `infrastructure/`, `app/`, its package and config files        | merge to `main`, then pipeline 1: the self-update (toolchain changes), beta, PromoteToProd, prod                                   |
 | the site registry, `infrastructure/sites.ts`                                        | the same; see [registering a site](runbook.md#register-a-site)                                                                     |
-| `docs/site/` and its settings, `mkdocs.yml`, or `docs-site.yml` on toolkit `v1`     | merge to `main`, then `UMCCR-DocsSitesPipeline`: `/platform/` in dev, then prod                                                    |
+| `docs/site/` and its settings, `docs-site.yml`                                      | merge to `main`, then `UMCCR-DocsSitesPipeline`: `/platform/` in dev, then prod                                                    |
 | a site's docs, in its own repository                                                | push, then `UMCCR-DocsSitesPipeline`                                                                                               |
 | the toolkit and theme, in umccr/docs-toolkit                                        | a release there; each site that pins none builds with it at its next push. See [toolkit releases](runbook.md#toolkit-releases)     |
 | the session key                                                                     | see the [runbook](runbook.md#rotate-the-session-key)                                                                               |
@@ -672,11 +672,9 @@ nobody has committed or reviewed on the site and into OrcaSonar's index. The pip
 to do the same by hand, build from a clean export of the commit, as the knowledgebase example below does. Outside a
 git checkout the toolkit takes every file in the folder.
 
-Install the release the site builds with, its entry's `toolkitRef` or the latest. A `v1` release installs as
-[Onboarding](onboarding.md#2-add-the-settings) shows; then `alias umccr-docs="node ~/docs-toolkit/scripts/cli.ts"`. A
-`v0.3` release installs into a virtualenv, as
-[Onboarding for v0.3](https://github.com/umccr/docs-platform/blob/eb4d045/docs/site/onboarding.md#2-add-the-configuration)
-shows; keep it active. `CONFIG` is the site's settings, its entry's `configPath`. Then:
+Install the release the site builds with, its entry's `toolkitRef` or the latest, as
+[Onboarding](onboarding.md#2-add-the-settings) shows; then `alias umccr-docs="node ~/docs-toolkit/scripts/cli.ts"`.
+`CONFIG` is the site's settings, its entry's `configPath`. Then:
 
 ```sh
 cd docs-platform

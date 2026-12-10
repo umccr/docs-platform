@@ -1,7 +1,7 @@
 # Documentation
 
 docs.umccr.org's own documentation. [site/](site/index.md) is the `/platform/` site, which the site pipeline builds
-with the root `mkdocs.yml` and publishes at <https://docs.umccr.org/platform/>. The rest is the platform team's
+with the root `docs-site.yml` and publishes at <https://docs.umccr.org/platform/>. The rest is the platform team's
 working record, read here on GitHub and never published.
 
 | Path | Holds |

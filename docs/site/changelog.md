@@ -6,15 +6,35 @@ release of the toolkit and theme, unless the registry pins one; see [toolkit rel
 The `umccr-docs` toolkit and its theme were released from this repository up to `v0.3.1`, and those releases are
 below. They are released in [umccr/docs-toolkit](https://github.com/umccr/docs-toolkit) since, with their own
 [changelog](https://github.com/umccr/docs-toolkit/blob/main/CHANGELOG.md); entries here are under the date they
-merged, and `## Unreleased` holds what has not.
+merged.
 
-## Unreleased
+## 2026-12-09
+
+The site pipeline installs toolkit `v1.0.0` and later only, now that every site builds with it from `docs-site.yml`:
+the pip install for `v0.x` releases, and Python 3.12 in its build and publish projects, are gone. The registry refuses
+a `v0.x` `toolkitRef` and a settings file not named `docs-site.yml`, and a release started by hand with an older
+toolkit stops at its install, saying what to do instead. CI builds `/platform/` without Python. A site can no longer go
+back to `v0.3` from the registry alone ([runbook](runbook.md#move-a-site-to-toolkit-v1)). The pages that described the
+`v0.3` install, [Authoring](authoring.md), [Publishing](publishing.md), [Deploying](deploy.md) and the
+[Tech stack](tech.md), describe `v1` only, and [Design](design.md) records that every site has moved.
+
+[Where it stands](project.md) and the [runbook](runbook.md) date `v1.0.0` 2026-12-09, Sydney time, as the other pages
+date their events, and this changelog's entries from 2026-12-07 and 2026-12-09 are under their dates. The `v*` tags of
+umccr/docs-toolkit and of this repository are protected by rulesets now, so their open items are closed; so is the one
+for GitHub releases of the toolkit's carried-over tags, `v0.2.0` to `v0.3.1`, wanted only to roll back to one.
 
 `/orcasonar/`, `/platform/` and `/management-knowledgebase/` follow umccr/docs-toolkit's latest release again: their
 `v1.0.0-rc.3` pins are removed, now that `v1.0.0`, the same code, is the latest release. Each builds with it from its
 next push, and readers see no change. This merge's own `/platform/` release still builds with `rc.3`: the dispatcher
 learns the change from pipeline 1's self-update. [Onboarding](onboarding.md) and the [Runbook](runbook.md) no longer
 tell a new site to pin a release candidate.
+
+The platform team's working record in `docs/` loses its copies: the HTML exports of the design documents beside their
+Markdown, a second copy of the delivery plan, and the planning note for moving the docs infrastructure here from
+frontend-infrastructure-pipelines, which is done. Git history keeps them. [Design](design.md#history) and
+[Tech stack](tech.md) describe `docs/design/` to match.
+
+## 2026-12-07
 
 `/management-knowledgebase/` moves to toolkit `v1.0.0-rc.3`, the last of the three sites. Its registry entry pins the
 release candidate and reads the vault's settings from `docs-site.yml` in place of `mkdocs.yml`, so
@@ -31,11 +51,6 @@ they were, on `v0.3.3`, until a release of each is started by hand with `rc.3`. 
 `/orcasonar/` entry twice.
 
 The registry refuses `v1.0.0-rc.2` as a `toolkitRef`: that tag went on `rc.1`'s commit, and has no release.
-
-The platform team's working record in `docs/` loses its copies: the HTML exports of the design documents beside their
-Markdown, a second copy of the delivery plan, and the planning note for moving the docs infrastructure here from
-frontend-infrastructure-pipelines, which is done. Git history keeps them. [Design](design.md#history) and
-[Tech stack](tech.md) describe `docs/design/` to match.
 
 ## 2026-12-06
 
