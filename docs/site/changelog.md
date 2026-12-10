@@ -8,7 +8,13 @@ below. They are released in [umccr/docs-toolkit](https://github.com/umccr/docs-t
 [changelog](https://github.com/umccr/docs-toolkit/blob/main/CHANGELOG.md); entries here are under the date they
 merged.
 
-## 2026-12-09
+## 2026-12-10
+
+The [runbook](runbook.md#a-release-failed) says what to do about a site release cancelled with "Pipeline definition
+was updated". `/platform/`'s release 30, from the merge below, was one: pipeline 1's self-update changed the site
+pipeline, a variable's description, while the release's last step ran. CodePipeline marked the run cancelled once that
+step finished, after it had published to dev and prod. The pages date the removal of the `v0.x` install 2026-12-10,
+the day it merged, rather than 2026-12-09.
 
 The site pipeline installs toolkit `v1.0.0` and later only, now that every site builds with it from `docs-site.yml`:
 the pip install for `v0.x` releases, and Python 3.12 in its build and publish projects, are gone. The registry refuses
@@ -22,6 +28,8 @@ back to `v0.3` from the registry alone ([runbook](runbook.md#move-a-site-to-tool
 date their events, and this changelog's entries from 2026-12-07 and 2026-12-09 are under their dates. The `v*` tags of
 umccr/docs-toolkit and of this repository are protected by rulesets now, so their open items are closed; so is the one
 for GitHub releases of the toolkit's carried-over tags, `v0.2.0` to `v0.3.1`, wanted only to roll back to one.
+
+## 2026-12-09
 
 `/orcasonar/`, `/platform/` and `/management-knowledgebase/` follow umccr/docs-toolkit's latest release again: their
 `v1.0.0-rc.3` pins are removed, now that `v1.0.0`, the same code, is the latest release. Each builds with it from its

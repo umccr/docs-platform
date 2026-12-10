@@ -198,6 +198,13 @@ The pipeline posts failed runs to the alerts Slack channel. Each run's variables
 - **Publish failed**: usually permissions or a missing parameter. `/docs/content-bucket-name` missing means the
   stage's hosting stack is not deployed. A missing `/orcasonar/ingest-bucket-name` is only a warning: OrcaSonar is
   not deployed in that stage yet, and pages still publish.
+- **Cancelled, "Pipeline definition was updated"**: pipeline 1's self-update changed `UMCCR-DocsSitesPipeline` while
+  the run was going, so CodePipeline let the running action finish and stopped the run there. Any change to the
+  pipeline's stages, actions or variables does this, even a variable's description: on 2026-12-10 it stopped
+  `/platform/`'s release 30, started by the same merge. Slack is told of failed runs only, not cancelled ones. Open the
+  run: if **PublishProd** succeeded, the release is live in both stages and nothing is needed. Otherwise start it again
+  by hand with its variables and a new release number ([Start a release by hand](#start-a-release-by-hand)): Retry is
+  refused once the pipeline has changed.
 - **No run at all**: check the webhook's **Recent Deliveries** and the dispatcher's log group. Its log lines say why
   a push was ignored: `bad-signature`, `not-registered`, `no-docs-change` or `duplicate`.
 
@@ -462,7 +469,7 @@ Once every site builds with the candidate, release `v1.0.0`, and remove each sit
 so they follow `latest` again. All three sites moved this way: on `v1.0.0-rc.3` by 2026-12-07, and following
 `latest` from `v1.0.0`, released on 2026-12-09.
 
-Since 2026-12-09 the site pipeline installs `v1.0.0` and later only, and the registry refuses a `v0.x` `toolkitRef`
+Since 2026-12-10 the site pipeline installs `v1.0.0` and later only, and the registry refuses a `v0.x` `toolkitRef`
 and a `mkdocs.yml`. A site cannot go back to `v0.3` from its registry entry: that would first take reverting, here,
 the change that removed the `v0.x` install, and then the steps above in reverse. Roll back to an earlier `v1` release,
 or fix forward, instead ([Roll back a toolkit release](#roll-back-a-toolkit-release)).
