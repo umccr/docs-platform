@@ -183,8 +183,8 @@ Step-by-step commands, checks and troubleshooting: [Deploying](../site/deploy.md
       gate.
 - [x] Move every site to toolkit `v1.0.0`, on Astro and Starlight, one at a time and before 2027-05-05: the install
       step, the Content Security Policy for search, CI, and the Authoring and Onboarding pages here first
-      ([ADR-0003](../design/adr/0003-build-engine.md)). Done on 2026-12-09, when the site pipeline stopped installing
-      `v0.x` releases.
+      ([ADR-0003](../design/adr/0003-build-engine.md)). Done on 2026-12-09; the site pipeline stopped installing
+      `v0.x` releases on 2026-12-10.
 
 ### Order of dependencies
 
